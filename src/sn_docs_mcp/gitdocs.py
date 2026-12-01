@@ -7,6 +7,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+EXCLUDED_FAMILIES = frozenset({"main", "nofamily", "other", "store"})
+
+
 class DocsError(Exception):
     """A plain-sentence error that is safe to show to the model."""
 
@@ -30,7 +33,7 @@ def _check(docs: Path) -> None:
 def _run(docs: Path, *args: str) -> subprocess.CompletedProcess:
     _check(docs)
     return subprocess.run(
-        ["git", "-C", str(docs), *args], capture_output=True, check=False
+        ["git", "-C", str(docs), *args], capture_output=True, stdin=subprocess.DEVNULL, check=False
     )
 
 
@@ -78,6 +81,10 @@ def list_families(docs: Path) -> list[Family]:
         date = _out(docs, "log", "-1", "--format=%cI", oid).strip()
         families.append(Family(name, ref, oid, date))
     return families
+
+
+def release_families(docs: Path) -> list[Family]:
+    return [f for f in list_families(docs) if f.name not in EXCLUDED_FAMILIES]
 
 
 def iter_markdown(

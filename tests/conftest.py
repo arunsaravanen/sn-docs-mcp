@@ -120,6 +120,12 @@ def docs_upstream(tmp_path) -> Path:
     write(up, DELTA_LSD, _delta("Legal delta", "Matter intake changes"))
     git(up, "add", "-A")
     git(up, "commit", "-q", "-m", "brazil docs")
+    for extra in ("main", "store"):
+        git(up, "checkout", "-q", "-b", extra, "zurich")
+        write(up, f"{extra}.txt", f"{extra}\n")
+        git(up, "add", "-A")
+        git(up, "commit", "-q", "-m", f"{extra} branch")
+    git(up, "checkout", "-q", "brazil")
     return up
 
 

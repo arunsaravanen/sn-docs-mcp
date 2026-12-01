@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import functools
-import re
 import sqlite3
 import sys
 from collections.abc import Callable
@@ -14,7 +13,7 @@ except ImportError:  # mcp 2.x renamed FastMCP to MCPServer
 
 from .config import Config, load_config
 from .delta import DeltaError, what_changed as delta_what_changed
-from .gitdocs import DocsError, list_families as list_families_git, read_file, resolve_ref
+from .gitdocs import DocsError, read_file, release_families, resolve_ref
 from .index import IndexBuilding, IndexManager, build_index, db_path
 from .notes import NotesError, search_notes as notes_search
 from .products import load_products, resolve_product
@@ -28,8 +27,6 @@ INSTRUCTIONS = (
     "If no topic covers part of the question, say so under 'Not in the docs' instead of guessing."
 )
 
-EXCLUDED_FAMILIES = {"main", "nofamily", "other", "store"}
-
 KNOWN_ERRORS = (DocsError, DeltaError, NotesError, IndexBuilding, ValueError)
 
 NO_PRODUCT_MAP = (
@@ -37,17 +34,6 @@ NO_PRODUCT_MAP = (
     "until then, pass a docs folder such as "
     "employee-service-management/workplace-reservation-management."
 )
-
-_KNOWN = re.compile(r"Known: ([^.]*)\.")
-
-
-def _hide_excluded(message: str) -> str:
-    def fix(m: re.Match) -> str:
-        names = [n.strip() for n in m.group(1).split(",")]
-        return "Known: " + ", ".join(n for n in names if n not in EXCLUDED_FAMILIES) + "."
-
-    return _KNOWN.sub(fix, message)
-
 
 def _safe(fn: Callable[..., str]) -> Callable[..., str]:
     """Known errors return their message; anything else a fixed plain sentence."""
@@ -58,7 +44,7 @@ def _safe(fn: Callable[..., str]) -> Callable[..., str]:
             return fn(*args, **kwargs)
         except KNOWN_ERRORS as e:
             message = e.message if isinstance(e, NotesError) else str(e)
-            return _hide_excluded(message)
+            return message
         except Exception as e:
             print(f"sn-docs-mcp: {fn.__name__} failed: {e!r}", file=sys.stderr)
             return f"Something went wrong: {type(e).__name__}. Check the server log."
@@ -80,7 +66,7 @@ def build_server(cfg: Config) -> FastMCP:
     @_safe
     def list_families() -> str:
         """List the release families available in the docs clone, with commit and date."""
-        rows = [f for f in list_families_git(cfg.docs_dir) if f.name not in EXCLUDED_FAMILIES]
+        rows = release_families(cfg.docs_dir)
         if not rows:
             return "No release families found in the docs clone."
         lines = [f"list_families  ({len(rows)} families)"]
@@ -127,9 +113,7 @@ def build_server(cfg: Config) -> FastMCP:
         max_chars = max(1, int(max_chars))
         ref = resolve_ref(cfg.docs_dir, family)
         if ref is None:
-            known = ", ".join(
-                f.name for f in list_families_git(cfg.docs_dir) if f.name not in EXCLUDED_FAMILIES
-            )
+            known = ", ".join(f.name for f in release_families(cfg.docs_dir))
             raise DocsError(f"Unknown release family '{family}'. Known: {known}.")
         text = read_file(cfg.docs_dir, ref, path)
         if text is None:
@@ -220,7 +204,10 @@ def main(argv: list[str] | None = None) -> int:
             try:
                 build_index(cfg, family)
             except DocsError as e:
-                print(_hide_excluded(str(e)), file=sys.stderr)
+                print(str(e), file=sys.stderr)
+                return 1
+            except Exception as e:
+                print(f"Could not build the {family} index: {type(e).__name__}.", file=sys.stderr)
                 return 1
             print(f"{family}: {_topic_count(cfg, family)} topics, commit {_commit(cfg, family)}")
         return 0

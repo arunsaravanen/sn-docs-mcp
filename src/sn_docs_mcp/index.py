@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Literal
 
 from .config import Config
-from .gitdocs import DocsError, commit_of, iter_markdown, list_families, resolve_ref
+from .gitdocs import DocsError, commit_of, iter_markdown, release_families, resolve_ref
 from .topic import parse_topic, strip_html
 
 Status = Literal["ready", "stale", "building", "missing"]
@@ -64,7 +64,7 @@ def db_path(cfg: Config, family: str) -> Path:
 def _ref(cfg: Config, family: str) -> str:
     ref = resolve_ref(cfg.docs_dir, family)
     if ref is None:
-        known = ", ".join(f.name for f in list_families(cfg.docs_dir))
+        known = ", ".join(f.name for f in release_families(cfg.docs_dir))
         raise DocsError(f"Unknown release family '{family}'. Known: {known}.")
     return ref
 

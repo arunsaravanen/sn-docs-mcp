@@ -22,16 +22,20 @@ def test_resolve_ref_local_only(docs_repo):
 
 def test_list_families(docs_repo):
     fams = gitdocs.list_families(docs_repo)
-    assert [f.name for f in fams] == ["brazil", "zurich"]
+    assert [f.name for f in fams] == ["brazil", "main", "store", "zurich"]
     assert all(len(f.commit) == 40 for f in fams)
     assert all(f.ref.startswith("origin/") for f in fams)
     assert all("T" in f.date for f in fams)
 
 
+def test_release_families_excludes_noise(docs_repo):
+    assert [f.name for f in gitdocs.release_families(docs_repo)] == ["brazil", "zurich"]
+
+
 def test_list_families_adds_local_only(docs_repo):
     git(docs_repo, "branch", "australia", "brazil")
     names = [f.name for f in gitdocs.list_families(docs_repo)]
-    assert names == ["australia", "brazil", "zurich"]
+    assert names == ["australia", "brazil", "main", "store", "zurich"]
 
 
 def test_iter_markdown_reads_all(docs_repo, docs_upstream):

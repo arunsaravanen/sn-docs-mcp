@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from sn_docs_mcp.gitdocs import list_dir, list_families, read_file, resolve_ref
+from sn_docs_mcp.gitdocs import list_dir, read_file, release_families, resolve_ref
 from sn_docs_mcp.products import Product, delta_matches
 from sn_docs_mcp.topic import parse_topic, strip_html
 
@@ -25,7 +25,7 @@ class DeltaPage:
 
 
 def _unknown(docs: Path, family: str) -> DeltaError:
-    known = ", ".join(f.name for f in list_families(docs))
+    known = ", ".join(f.name for f in release_families(docs))
     return DeltaError(f"Unknown release family '{family}'. Known: {known}.")
 
 
@@ -53,7 +53,7 @@ def what_changed(
     ref = resolve_ref(docs, to_family)
     if ref is None:
         raise _unknown(docs, to_family)
-    if from_family not in {f.name for f in list_families(docs)}:
+    if from_family not in {f.name for f in release_families(docs)}:
         raise _unknown(docs, from_family)
 
     folder = f"markdown/delta-{from_family}-{to_family}"

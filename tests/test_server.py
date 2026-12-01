@@ -42,7 +42,9 @@ def test_tools_and_instructions(server):
 def test_list_families_excludes_noise(server, cfg):
     out = call(server, "list_families")
     assert "brazil" in out and "zurich" in out
-    assert srv.EXCLUDED_FAMILIES == {"main", "nofamily", "other", "store"}
+    names = [l.split()[0] for l in out.splitlines()[1:]]
+    assert names == ["brazil", "zurich"]
+    assert "(2 families)" in out
 
 
 def test_search_docs_text(server):
@@ -60,7 +62,7 @@ def test_search_docs_product_filter(server):
 
 def test_search_docs_unknown_family(server):
     out = call(server, "search_docs", query="reserve", family="nope")
-    assert out.startswith("Unknown release family 'nope'.")
+    assert out == "Unknown release family 'nope'. Known: brazil, zurich."
     assert "Traceback" not in out
 
 
@@ -94,6 +96,13 @@ def test_what_changed_text(server):
     out = call(server, "what_changed", product="WSD", from_family="zurich", to_family="brazil")
     assert out.startswith("what_changed  product=wsd  zurich to brazil  (1 pages)")
     assert "## Workplace delta" in out and "link: " in out
+
+
+def test_what_changed_unknown_family(server):
+    out = call(server, "what_changed", product="wsd", from_family="zurich", to_family="nope")
+    assert out == "Unknown release family 'nope'. Known: brazil, zurich."
+    out = call(server, "what_changed", product="wsd", from_family="store", to_family="brazil")
+    assert out == "Unknown release family 'store'. Known: brazil, zurich."
 
 
 def test_what_changed_empty(server):
@@ -131,7 +140,7 @@ def test_unexpected_error_is_plain(cfg, monkeypatch):
     s = build_server(cfg)
     def boom(*a, **k):
         raise KeyError("x")
-    monkeypatch.setattr(srv, "list_families_git", boom)
+    monkeypatch.setattr(srv, "release_families", boom)
     assert call(s, "list_families") == "Something went wrong: KeyError. Check the server log."
 
 
