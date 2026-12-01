@@ -14,7 +14,7 @@ except ImportError:  # mcp 2.x renamed FastMCP to MCPServer
 from .config import Config, load_config
 from .delta import DeltaError, what_changed as delta_what_changed
 from .gitdocs import DocsError, read_file, release_families, resolve_ref
-from .index import IndexBuilding, IndexManager, build_index, db_path
+from .index import IndexBuilding, IndexManager, _short_reason, build_index, db_path
 from .notes import NotesError, search_notes as notes_search
 from .products import load_products, resolve_product
 from .topic import parse_topic, strip_html
@@ -26,6 +26,8 @@ INSTRUCTIONS = (
     "Tie every claim to a numbered source with its link, listed under 'Sources'. "
     "If no topic covers part of the question, say so under 'Not in the docs' instead of guessing."
 )
+
+MAX_TOTAL_CHARS = 24000  # whole what_changed answer; each page is capped separately
 
 KNOWN_ERRORS = (DocsError, DeltaError, NotesError, IndexBuilding, ValueError)
 
@@ -85,11 +87,10 @@ def build_server(cfg: Config) -> FastMCP:
         list_products or a docs folder name; topic_type filters by concept, task or reference."""
         limit = _clamp(limit, 1, 25)
         globs = resolve_product(product.lower(), _products()) if product else None
-        manager.ensure(family)
         hits, note = manager.search(family, query, globs, topic_type, limit)
         head = (
             f'search_docs  family={family}  product={product or "-"}  '
-            f'query="{query}"  ({len(hits)} hits)'
+            f'query={query}  ({len(hits)} hits)'
         )
         if not hits:
             return head + ("\n" + note if note else "")
@@ -120,6 +121,9 @@ def build_server(cfg: Config) -> FastMCP:
             return f"No topic at {path} on {family}. It may be new or renamed in that release."
         t = parse_topic(path, text, family)
         body = strip_html(t.body)
+        first, _, rest = body.partition("\n")
+        if first.strip() == f"# {t.title}":
+            body = rest.lstrip("\n")
         cut = len(body) > max_chars
         out = f"# {t.title}\nlink: {t.link}\n\n{body[:max_chars].rstrip()}"
         if cut:
@@ -133,10 +137,14 @@ def build_server(cfg: Config) -> FastMCP:
         pages = delta_what_changed(cfg.docs_dir, _products(), key, from_family, to_family, query)
         if not pages:
             return f'No {from_family} to {to_family} release notes match product "{product}".'
-        lines = [f"what_changed  product={key}  {from_family} to {to_family}  ({len(pages)} pages)"]
-        for p in pages:
-            lines += ["", f"## {p.title}", f"link: {p.link}", "", p.text]
-        return "\n".join(lines)
+        out = f"what_changed  product={key}  {from_family} to {to_family}  ({len(pages)} pages)"
+        for shown, p in enumerate(pages):
+            block = "\n".join(["", f"## {p.title}", f"link: {p.link}", "", p.text])
+            if shown and len(out) + len(block) > MAX_TOTAL_CHARS:
+                out += f"\n\n[{len(pages) - shown} more pages; narrow the product or add a query]"
+                break
+            out += "\n" + block
+        return out
 
     @_safe
     def search_notes(
@@ -149,8 +157,8 @@ def build_server(cfg: Config) -> FastMCP:
         """Search the user's own notes (tested findings, not docs)."""
         hits = notes_search(cfg.notes_dir, query, product, release, type, _clamp(limit, 1, 25))
         if not hits:
-            return f'No notes match "{query}".'
-        lines = [f'search_notes  query="{query}"  ({len(hits)} notes)', ""]
+            return f"No notes match: {query}"
+        lines = [f"search_notes  query={query}  ({len(hits)} notes)", ""]
         for i, h in enumerate(hits, 1):
             pub = "yes" if h.public else "no"
             lines.append(f"{i}. {h.title}  [{h.type}, {h.product}, {h.release}, public: {pub}]")
@@ -207,7 +215,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(str(e), file=sys.stderr)
                 return 1
             except Exception as e:
-                print(f"Could not build the {family} index: {type(e).__name__}.", file=sys.stderr)
+                print(f"Could not build the {family} index: {_short_reason(e)}.", file=sys.stderr)
                 return 1
             print(f"{family}: {_topic_count(cfg, family)} topics, commit {_commit(cfg, family)}")
         return 0

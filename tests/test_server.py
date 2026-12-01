@@ -49,7 +49,7 @@ def test_list_families_excludes_noise(server, cfg):
 
 def test_search_docs_text(server):
     out = call(server, "search_docs", query="reserve on behalf")
-    assert out.startswith('search_docs  family=brazil  product=-  query="reserve on behalf"  (')
+    assert out.startswith('search_docs  family=brazil  product=-  query=reserve on behalf  (')
     assert "1. Reserve workplace items  [task]" in out
     assert "https://example.invalid/docs/reserve-workplace-items.html" in out
 
@@ -70,10 +70,34 @@ def test_search_docs_empty_query(server):
     assert "Give a few words" in call(server, "search_docs", query="  ")
 
 
+def test_search_docs_empty_query_starts_no_build(cfg):
+    s = build_server(cfg)  # no index built yet
+    assert "Give a few words" in call(s, "search_docs", query="  ")
+    assert not (cfg.cache_dir / "brazil.db").exists()
+    assert not (cfg.cache_dir / "brazil.db.lock").exists()
+
+
+def test_search_docs_header_does_not_double_quotes(server):
+    out = call(server, "search_docs", query='"reserve"')
+    assert out.splitlines()[0].count('"') == 2
+
+
 def test_get_topic_ok(server):
     out = call(server, "get_topic", path="markdown/employee-service-management/workplace-reservation-management/reserve-workplace-items.md")
     assert out.startswith("# Reserve workplace items\nlink: https://example.invalid")
     assert "On behalf of" in out and "[cut at" not in out
+
+
+def test_get_topic_title_once(server, cfg, docs_upstream):
+    from conftest import git, topic, write
+    path = "markdown/employee-service-management/h1-topic.md"
+    write(docs_upstream, path, topic("H1 topic", "d", "brazil", "concept", "# H1 topic\n\nBody text."))
+    git(docs_upstream, "add", "-A")
+    git(docs_upstream, "commit", "-q", "-m", "h1")
+    git(cfg.docs_dir, "fetch", "-q", "origin")
+    out = call(server, "get_topic", path=path)
+    assert out.count("H1 topic") == 1
+    assert "Body text." in out
 
 
 def test_get_topic_cut(server):
@@ -105,6 +129,21 @@ def test_what_changed_unknown_family(server):
     assert out == "Unknown release family 'store'. Known: brazil, zurich."
 
 
+def test_what_changed_query_no_match(server):
+    out = call(server, "what_changed", product="wsd", from_family="zurich", to_family="brazil", query="zzzz")
+    assert out == "No delta entries matched the query for wsd from zurich to brazil."
+
+
+def test_what_changed_total_is_capped(server, monkeypatch):
+    from sn_docs_mcp.delta import DeltaPage
+    pages = [DeltaPage(f"P{i}", f"p{i}", f"l{i}", "x" * 7000) for i in range(10)]
+    monkeypatch.setattr(srv, "delta_what_changed", lambda *a, **k: pages)
+    out = call(server, "what_changed", product="wsd", from_family="zurich", to_family="brazil")
+    assert len(out) <= srv.MAX_TOTAL_CHARS + 200
+    assert out.endswith("more pages; narrow the product or add a query]")
+    assert "(10 pages)" in out.splitlines()[0]
+
+
 def test_what_changed_empty(server):
     out = call(server, "what_changed", product="zzz", from_family="zurich", to_family="brazil")
     assert out == 'No zurich to brazil release notes match product "zzz".'
@@ -112,14 +151,14 @@ def test_what_changed_empty(server):
 
 def test_search_notes_label_free_text(server):
     out = call(server, "search_notes", query="reservable")
-    assert out.startswith('search_notes  query="reservable"  (1 notes)')
+    assert out.startswith('search_notes  query=reservable  (1 notes)')
     assert "1. Reservable module basics  [concept, wsd, brazil, public: no]" in out
     assert "path: wsd/reservable-module.md" in out
     assert "sources:" in out and "https://example.invalid/docs/reservable-module.html" in out
 
 
 def test_search_notes_none_and_error(server, cfg):
-    assert call(server, "search_notes", query="qqqq") == 'No notes match "qqqq".'
+    assert call(server, "search_notes", query="qqqq") == "No notes match: qqqq"
     import dataclasses
     s2 = build_server(dataclasses.replace(cfg, notes_dir=None))
     assert call(s2, "search_notes", query="x") == "Set SN_NOTES to your notes folder to search notes."
@@ -150,6 +189,20 @@ def test_cli_index(cfg, monkeypatch, capsys):
     assert main(["index", "brazil"]) == 0
     out = capsys.readouterr().out
     assert out.startswith("brazil: 6 topics, commit ")
+
+
+def test_cli_index_failure_has_reason(cfg, monkeypatch, capsys):
+    monkeypatch.setenv("SN_DOCS", str(cfg.docs_dir))
+    monkeypatch.setenv("SN_DOCS_CACHE", str(cfg.cache_dir))
+
+    def broken(c, family):
+        raise OSError("No space left on device")
+
+    monkeypatch.setattr(srv, "build_index", broken)
+    assert main(["index", "brazil"]) == 1
+    assert capsys.readouterr().err.strip() == (
+        "Could not build the brazil index: No space left on device."
+    )
 
 
 def test_cli_index_usage(capsys):
