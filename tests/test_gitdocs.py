@@ -42,9 +42,12 @@ def test_iter_markdown_reads_all(docs_repo, docs_upstream):
     assert got[RESERVE].startswith("---")
 
 
-def test_iter_markdown_is_lazy(docs_repo):
+def test_iter_markdown_closes_cleanly(docs_repo):
     it = gitdocs.iter_markdown(docs_repo, "origin/brazil")
-    assert iter(it) is it
+    path, text = next(it)
+    assert path.endswith(".md") and text
+    it.close()
+    assert it.gi_frame is None
 
 
 def test_read_file(docs_repo):

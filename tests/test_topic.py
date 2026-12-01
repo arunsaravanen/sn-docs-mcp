@@ -73,3 +73,9 @@ def test_body_excludes_front_matter():
     assert "topic_type" not in t.body
     assert not t.body.startswith("---")
     assert t.body.strip() == "Select an item."
+
+
+def test_invalid_date_falls_back():
+    text = "---\ntitle: T\nrelease: 2026-13-45\n---\n\n# Heading title\n\nBody.\n"
+    t = parse_topic("markdown/a/b.md", text, "brazil")
+    assert t.title == "Heading title"

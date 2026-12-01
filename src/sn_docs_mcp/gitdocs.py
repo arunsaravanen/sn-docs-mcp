@@ -130,7 +130,7 @@ def read_file(docs: Path, ref: str, path: str) -> str | None:
 
 
 def list_dir(docs: Path, ref: str, path: str) -> list[str]:
-    r = _run(docs, "ls-tree", "--name-only", "-z", ref, f"{path.rstrip('/')}/")
+    r = _run(docs, "ls-tree", "--name-only", "-z", ref, "--", f"{path.rstrip('/')}/")
     if r.returncode != 0:
         return []
     names = [p.decode("utf-8", errors="replace") for p in r.stdout.split(b"\0") if p]

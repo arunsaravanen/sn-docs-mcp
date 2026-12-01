@@ -30,7 +30,7 @@ def _split_front_matter(text: str) -> tuple[dict, str]:
             body = "\n".join(lines[i + 1:])
             try:
                 meta = yaml.safe_load(block)
-            except yaml.YAMLError:
+            except (yaml.YAMLError, ValueError):
                 meta = {}
             return (meta if isinstance(meta, dict) else {}), body
     return {}, text
