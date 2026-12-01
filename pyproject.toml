@@ -1,0 +1,24 @@
+[project]
+name = "sn-docs-mcp"
+version = "0.1.0"
+description = "Local read-only MCP server that searches a git clone of the public ServiceNow docs"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+dependencies = ["mcp>=1.2", "pyyaml>=6"]
+
+[project.scripts]
+sn-docs-mcp = "sn_docs_mcp.server:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sn_docs_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
