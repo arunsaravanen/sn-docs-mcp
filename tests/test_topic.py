@@ -79,3 +79,20 @@ def test_invalid_date_falls_back():
     text = "---\ntitle: T\nrelease: 2026-13-45\n---\n\n# Heading title\n\nBody.\n"
     t = parse_topic("markdown/a/b.md", text, "brazil")
     assert t.title == "Heading title"
+
+
+def test_strip_html_cells_do_not_glue():
+    out = strip_html("<tr><td>Area</td><td>Change</td></tr>")
+    assert out == "Area | Change"
+
+
+def test_strip_html_paragraphs_do_not_glue():
+    out = strip_html("<p>one</p><p>two</p>")
+    assert "onetwo" not in out
+    assert out.split() == ["one", "two"]
+
+
+def test_strip_html_br_and_inline_tags():
+    assert strip_html("one<br>two").split("\n") == ["one", "two"]
+    assert strip_html("a<b>b</b>c<span>d</span>") == "a b c d"
+    assert strip_html("x   <i>y</i>  z") == "x y z"

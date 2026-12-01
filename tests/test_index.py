@@ -228,3 +228,25 @@ def test_ensure_starts_one_thread_per_family(cfg, monkeypatch):
     assert calls == ["brazil"]
     assert mgr.status("brazil") == "ready"
     assert mgr.ensure("brazil") == "ready"
+
+
+def test_build_skips_when_index_is_current(cfg, monkeypatch):
+    build_index(cfg, "brazil")
+    calls = []
+    real_iter = index_mod.iter_markdown
+    monkeypatch.setattr(
+        index_mod, "iter_markdown", lambda *a: calls.append(1) or real_iter(*a)
+    )
+    build_index(cfg, "brazil")
+    assert calls == []
+
+
+def test_old_schema_index_is_rebuilt(cfg):
+    path = build_index(cfg, "brazil")
+    con = sqlite3.connect(path)
+    con.execute("DELETE FROM meta WHERE key = 'schema'")
+    con.commit()
+    con.close()
+    assert IndexManager(cfg).status("brazil") == "stale"
+    build_index(cfg, "brazil")
+    assert IndexManager(cfg).status("brazil") == "ready"

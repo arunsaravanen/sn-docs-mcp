@@ -1,6 +1,7 @@
 """Parse a docs topic: front matter, title, link and body."""
 from __future__ import annotations
 
+import html
 import re
 from dataclasses import dataclass
 
@@ -72,10 +73,25 @@ def parse_topic(path: str, text: str, family: str) -> Topic:
     )
 
 
-_TAG = re.compile(r"<[^>]+>")
+_BLOCK_TAG = re.compile(r"</?(?:p|br|li|ul|ol|tr|table|thead|tbody|div|h[1-6])\b[^>]*>", re.I)
+_CELL_OPEN = re.compile(r"<t[dh]\b[^>]*>", re.I)
+_TAG = re.compile(r"</?[A-Za-z!][^>]*>")
+_SPACES = re.compile(r"[ \t]+")
 _BLANKS = re.compile(r"\n\s*\n(?:\s*\n)*")
 
 
 def strip_html(text: str) -> str:
-    text = _TAG.sub("", text)
-    return _BLANKS.sub("\n\n", text).strip()
+    """Remove tags without gluing words: blocks and rows break lines, cells get ' | '."""
+    text = _BLOCK_TAG.sub("\n", text)
+    text = _CELL_OPEN.sub(" | ", text)
+    text = _TAG.sub(" ", text)
+    text = html.unescape(text).replace("\xa0", " ")
+    lines = []
+    for line in text.split("\n"):
+        line = _SPACES.sub(" ", line).strip()
+        if line.startswith("| "):
+            line = line[2:].lstrip()
+        elif line == "|":
+            line = ""
+        lines.append(line)
+    return _BLANKS.sub("\n\n", "\n".join(lines)).strip()

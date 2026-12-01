@@ -20,6 +20,7 @@ Status = Literal["ready", "stale", "building", "missing"]
 
 STALE_NOTE = "Results may be one docs fetch behind; the index is rebuilding."
 BATCH = 1000
+SCHEMA_VERSION = "2"  # bump when the stored text or table layout changes
 
 _SCHEMA = (
     "CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT)",
@@ -94,6 +95,8 @@ def _fsync(path: Path) -> None:
 
 def _build_locked(cfg: Config, family: str, ref: str, final: Path) -> None:
     commit = commit_of(cfg.docs_dir, ref)  # read under the lock so a queued build uses the newest commit
+    if final.exists() and _is_current(final, commit):
+        return  # another process built this commit while we waited for the lock
     tmp = final.with_name(final.name + ".tmp")
     tmp.unlink(missing_ok=True)
     con = sqlite3.connect(tmp)
@@ -121,7 +124,7 @@ def _build_locked(cfg: Config, family: str, ref: str, final: Path) -> None:
         built_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
         con.executemany(
             "INSERT INTO meta(key, value) VALUES (?, ?)",
-            [("commit", commit), ("built_at", built_at)],
+            [("commit", commit), ("schema", SCHEMA_VERSION), ("built_at", built_at)],
         )
         con.execute("COMMIT")
         con.close()
@@ -149,6 +152,21 @@ def _stored_commit(path: Path) -> str | None:
         return None
     finally:
         con.close()
+
+
+def _is_current(path: Path, commit: str) -> bool:
+    """True when the index at path was built from commit with the current schema."""
+    try:
+        con = _connect_ro(path)
+    except sqlite3.Error:
+        return False
+    try:
+        meta = dict(con.execute("SELECT key, value FROM meta").fetchall())
+    except sqlite3.Error:
+        return False
+    finally:
+        con.close()
+    return meta.get("commit") == commit and meta.get("schema") == SCHEMA_VERSION
 
 
 def _match_expr(query: str) -> list[str]:
@@ -188,10 +206,9 @@ class IndexManager:
         path = db_path(self.cfg, family)
         if not path.exists():
             return "missing"
-        stored = _stored_commit(path)
-        if stored is None:
+        if _stored_commit(path) is None:
             return "missing"
-        return "ready" if stored == commit else "stale"
+        return "ready" if _is_current(path, commit) else "stale"
 
     def status(self, family: str) -> Status:
         disk = self._disk_status(family)
