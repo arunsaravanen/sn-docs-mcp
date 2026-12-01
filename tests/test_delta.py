@@ -1,8 +1,48 @@
 import pytest
 
-from conftest import DELTA_LSD, DELTA_WSD
+from conftest import DELTA_LSD, DELTA_WSD, git, topic, write
 from sn_docs_mcp.delta import DeltaError, DeltaPage, what_changed
 from sn_docs_mcp.products import load_products
+
+DELTA_REC = (
+    "markdown/delta-zurich-brazil/brazil-zurich-recurringreservations-release-notes.md"
+)
+REC_BODY = """## Reservation changes
+
+<table><tr><th>Area</th><th>Change</th></tr><tr><td>
+
+[WSD Recurring Reservation API](https://example.com/rec)
+
+</td><td>
+
+Recurring reservations now honor DST.
+
+</td></tr><tr><td>
+
+Mobile badge
+
+</td><td>
+
+Badge colors updated.
+
+</td></tr></table>
+
+## Other
+
+Unrelated paragraph.
+"""
+
+
+@pytest.fixture
+def rec_repo(docs_upstream, docs_repo):
+    write(
+        docs_upstream, DELTA_REC,
+        topic("Recurring delta", "Changes.", "brazil", "reference", REC_BODY),
+    )
+    git(docs_upstream, "add", "-A")
+    git(docs_upstream, "commit", "-q", "-m", "recurring delta")
+    git(docs_repo, "fetch", "-q", "origin")
+    return docs_repo
 
 
 def test_wsd_zurich_to_brazil(docs_repo, products_tsv):
@@ -20,15 +60,44 @@ def test_wsd_zurich_to_brazil(docs_repo, products_tsv):
     assert "<" not in page.text
 
 
-def test_query_filters_paragraphs(docs_repo, products_tsv):
+def test_query_filters_lines(docs_repo, products_tsv):
     products = load_products(products_tsv)
     pages = what_changed(
         docs_repo, products, "wsd", "zurich", "brazil", query="reservation"
     )
     assert len(pages) == 1
     assert "Reservation changes" in pages[0].text
-    none = what_changed(docs_repo, products, "wsd", "zurich", "brazil", query="zzzz")
-    assert none[0].text.strip()  # first paragraph is always kept
+    with pytest.raises(DeltaError, match="No delta entries matched the query"):
+        what_changed(docs_repo, products, "wsd", "zurich", "brazil", query="zzzz")
+
+
+def test_query_returns_matching_table_row(rec_repo):
+    pages = what_changed(rec_repo, {}, "recurring", "zurich", "brazil", query="reservation")
+    assert len(pages) == 1
+    text = pages[0].text
+    lines = text.split("\n")
+    assert "## Reservation changes" in lines
+    assert "Area | Change" in lines
+    assert any(
+        "WSD Recurring Reservation API" in ln and "honor DST" in ln and " | " in ln
+        for ln in lines
+    )
+    assert "Mobile badge" not in text
+    assert "Unrelated" not in text
+
+
+def test_query_is_tokenized_like_search(rec_repo):
+    pages = what_changed(
+        rec_repo, {}, "recurring", "zurich", "brazil", query='"mobile," badge'
+    )
+    assert "Mobile badge | Badge colors updated." in pages[0].text
+    assert "honor DST" not in pages[0].text
+
+
+def test_no_query_keeps_rows_on_one_line(rec_repo):
+    pages = what_changed(rec_repo, {}, "recurring", "zurich", "brazil")
+    assert "Mobile badge | Badge colors updated." in pages[0].text
+    assert "Unrelated paragraph." in pages[0].text
 
 
 def test_max_chars_trims(docs_repo, products_tsv):
