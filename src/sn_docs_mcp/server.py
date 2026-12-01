@@ -167,7 +167,9 @@ def build_server(cfg: Config) -> FastMCP:
             lines.append(f"   path: {h.path}")
             if h.sources:
                 lines.append("   sources:")
-                lines += [f"     {s}" for s in h.sources]
+                lines += [f"     {s}" for s in h.sources[:3]]
+                if len(h.sources) > 3:
+                    lines.append(f"     ({len(h.sources) - 3} more sources in the note)")
             lines.append("")
         return "\n".join(lines).rstrip()
 

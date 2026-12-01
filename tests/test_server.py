@@ -229,3 +229,15 @@ def test_no_em_dash_in_repo():
         except UnicodeDecodeError:
             pass
     assert bad == []
+
+
+def test_search_notes_caps_sources(server, cfg):
+    many = "".join(f"  - https://example.invalid/docs/s{i}.html\n" for i in range(7))
+    (cfg.notes_dir / "wsd" / "many-sources.md").write_text(
+        "---\ntitle: \"Many sources note\"\nproduct: wsd\ntype: concept\nrelease: brazil\n"
+        "public: false\nsources:\n" + many + "updated: 2026-12-01\n---\n\nZebracorn text.\n"
+    )
+    out = call(server, "search_notes", query="zebracorn")
+    assert "https://example.invalid/docs/s2.html" in out
+    assert "https://example.invalid/docs/s3.html" not in out
+    assert "(4 more sources in the note)" in out
