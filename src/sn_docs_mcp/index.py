@@ -1,6 +1,7 @@
 """Per-family SQLite FTS5 index: build, freshness and search."""
 from __future__ import annotations
 
+import fcntl
 import os
 import re
 import sqlite3
@@ -71,9 +72,28 @@ def _ref(cfg: Config, family: str) -> str:
 def build_index(cfg: Config, family: str) -> Path:
     """Build the family index synchronously and swap it into place atomically."""
     ref = _ref(cfg, family)
-    commit = commit_of(cfg.docs_dir, ref)
     final = db_path(cfg, family)
     final.parent.mkdir(parents=True, exist_ok=True)
+    # One builder per family across processes: the CLI and a server thread share the tmp name.
+    with open(final.with_name(final.name + ".lock"), "a+b") as lock:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        try:
+            _build_locked(cfg, family, ref, final)
+        finally:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+    return final
+
+
+def _fsync(path: Path) -> None:
+    fd = os.open(path, os.O_RDWR)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def _build_locked(cfg: Config, family: str, ref: str, final: Path) -> None:
+    commit = commit_of(cfg.docs_dir, ref)  # read under the lock so a queued build uses the newest commit
     tmp = final.with_name(final.name + ".tmp")
     tmp.unlink(missing_ok=True)
     con = sqlite3.connect(tmp)
@@ -105,12 +125,12 @@ def build_index(cfg: Config, family: str) -> Path:
         )
         con.execute("COMMIT")
         con.close()
+        _fsync(tmp)
         os.replace(tmp, final)
     except BaseException:
         con.close()
         tmp.unlink(missing_ok=True)
         raise
-    return final
 
 
 def _connect_ro(path: Path) -> sqlite3.Connection:
@@ -140,6 +160,14 @@ def _match_expr(query: str) -> list[str]:
     if len(quoted) > 1:
         exprs.append(" OR ".join(quoted))
     return exprs
+
+
+def _short_reason(error: Exception) -> str:
+    text = str(error).strip().splitlines()[0].strip() if str(error).strip() else ""
+    text = text.rstrip(".").strip()
+    if len(text) > 160:
+        text = text[:157].rstrip() + "..."
+    return text or type(error).__name__
 
 
 class IndexManager:
@@ -215,6 +243,10 @@ class IndexManager:
         if not path.exists():
             if isinstance(previous_error, DocsError):
                 raise DocsError(str(previous_error))
+            if previous_error is not None:
+                raise DocsError(
+                    f"Building the {family} index failed: {_short_reason(previous_error)}."
+                )
             raise IndexBuilding(family)
         note = "" if state == "ready" else STALE_NOTE
         sql = _SEARCH

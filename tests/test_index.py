@@ -1,3 +1,4 @@
+import sqlite3
 import threading
 import time
 
@@ -66,7 +67,7 @@ def test_globs_filter_excludes_other_products(ready, wsd_globs):
 
 def test_special_characters_query_does_not_raise(ready):
     hits, note = ready.search("brazil", '"reserve" AND (desk) -on: *')
-    assert isinstance(hits, list)
+    assert hits
     assert note == ""
 
 
@@ -133,9 +134,70 @@ def test_atomic_replace_no_tmp_left(cfg):
     assert path == cfg.cache_dir / "brazil.db"
     assert path.exists()
     assert not (cfg.cache_dir / "brazil.db.tmp").exists()
-    assert sorted(p.name for p in cfg.cache_dir.iterdir()) == ["brazil.db"]
+    assert sorted(p.name for p in cfg.cache_dir.iterdir()) == ["brazil.db", "brazil.db.lock"]
     build_index(cfg, "brazil")
-    assert sorted(p.name for p in cfg.cache_dir.iterdir()) == ["brazil.db"]
+    assert sorted(p.name for p in cfg.cache_dir.iterdir()) == ["brazil.db", "brazil.db.lock"]
+
+
+def test_overlapping_builds_are_serialized(cfg, monkeypatch):
+    real_iter = index_mod.iter_markdown
+    lock = threading.Lock()
+    active = [0]
+    peak = [0]
+
+    def slow_iter(docs, ref):
+        with lock:
+            active[0] += 1
+            peak[0] = max(peak[0], active[0])
+        try:
+            for item in real_iter(docs, ref):
+                time.sleep(0.05)
+                yield item
+        finally:
+            with lock:
+                active[0] -= 1
+
+    monkeypatch.setattr(index_mod, "iter_markdown", slow_iter)
+    errors = []
+
+    def run():
+        try:
+            build_index(cfg, "brazil")
+        except Exception as e:  # pragma: no cover - reported below
+            errors.append(e)
+
+    workers = [threading.Thread(target=run) for _ in range(2)]
+    for w in workers:
+        w.start()
+    for w in workers:
+        w.join(30)
+    assert errors == []
+    assert peak[0] == 1
+    assert not (cfg.cache_dir / "brazil.db.tmp").exists()
+    con = sqlite3.connect(cfg.cache_dir / "brazil.db")
+    try:
+        stored = con.execute("SELECT value FROM meta WHERE key = 'commit'").fetchone()[0]
+        count = con.execute("SELECT count(*) FROM docs").fetchone()[0]
+    finally:
+        con.close()
+    assert stored == git(cfg.docs_dir, "rev-parse", "origin/brazil").strip()
+    assert count == 6
+    assert IndexManager(cfg).status("brazil") == "ready"
+
+
+def test_failed_first_build_is_reported_as_one_sentence(cfg, monkeypatch):
+    def broken(c, family):
+        raise RuntimeError("disk full.\nmore detail")
+
+    monkeypatch.setattr(index_mod, "build_index", broken)
+    mgr = IndexManager(cfg)
+    with pytest.raises(IndexBuilding):
+        mgr.search("brazil", "reserve")
+    mgr.wait("brazil", timeout=30)
+    with pytest.raises(DocsError) as exc:
+        mgr.search("brazil", "reserve")
+    assert str(exc.value) == "Building the brazil index failed: disk full."
+    mgr.wait("brazil", timeout=30)
 
 
 def test_ensure_starts_one_thread_per_family(cfg, monkeypatch):
