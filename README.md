@@ -19,7 +19,7 @@ Ask Claude something like "Can a WSD user reserve a desk on behalf of someone el
 
 ## How accurate is it?
 
-On 100 held-back questions, a model limited to 4 tool calls each got 96 right, and all 22 trap questions were correctly answered "not in the docs". Method, failures and the one-command benchmark: [bench/RESULTS.md](bench/RESULTS.md) (run 2026-12-23).
+On 100 held-back questions, a model limited to 4 tool calls each got 94 right, and all 22 trap questions were correctly answered "not in the docs". Method, failures and the one-command benchmark: [bench/RESULTS.md](bench/RESULTS.md) (run 2026-12-23).
 
 ## Install
 

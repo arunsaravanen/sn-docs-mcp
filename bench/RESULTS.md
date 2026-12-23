@@ -2,23 +2,25 @@
 
 Run on 2026-12-23. 166 questions, 4 release families (Yokohama, Zurich, Australia, Brazil), docs pinned to the commits in [docs.lock.json](docs.lock.json).
 
-**On 100 questions held back from tuning, a model limited to 4 tool calls per question got 96 right with the current version and 86 with the version before this benchmark.** With up to 8 calls it got 99 and 98. The fixes mostly save tries. A patient model got there with the old version too.
+**On 100 questions held back from tuning, a model limited to 4 tool calls per question got 94 right with the current version and 86 with the version before this benchmark.** With up to 8 calls the gap almost closes (99 against 98), so the fixes mostly save tries. A patient model got there with the old version too.
 
 ## Answers
 
 Claude Sonnet answered from the server's tools alone. A question counts as correct only when every required fact is in the answer.
 
-| 100 held-back questions | Before, 4 calls | After, 4 calls | Before, 8 calls | After, 8 calls |
+| 100 held-back questions | Before, 4 calls | After, 4 calls | Before, 8 calls | Near-final version, 8 calls |
 |---|---|---|---|---|
-| Single fact in one release (43) | 36 | 42 | 43 | 43 |
-| Same page compared across two releases (13) | 9 | 13 | 13 | 13 |
-| What the release notes say changed (22) | 19 | 19 | 20 | 21 |
+| Single fact in one release (43) | 36 | 41 | 43 | 43 |
+| Same page compared across two releases (13) | 9 | 11 | 13 | 13 |
+| What the release notes say changed (22) | 19 | 20 | 20 | 21 |
 | Trap: the docs do not answer it, and the model said so (22) | 22 | 22 | 22 | 22 |
-| **All (100)** | **86** | **96** | **98** | **99** |
-| Said "not in the docs" when it was (of 78) | 13 | 2 | 1 | 1 |
-| Answers where every quote is on the cited page | 64 of 65 | 76 of 76 | 77 of 77 | 76 of 77 |
+| **All (100)** | **86** | **94** | **98** | **99** |
+| Said "not in the docs" when it was (of 78) | 13 | 4 | 1 | 1 |
+| Answers where every quote is on the cited page | 64 of 65 | 74 of 74 | 77 of 77 | 76 of 77 |
 
-At 4 calls, 13 questions went from wrong to right and 3 went from right to wrong. The current version also used fewer calls: 2.7 per question against 3.2.
+At 4 calls, 11 questions went from wrong to right and 3 went from right to wrong. The current version used 2.8 calls per question against 3.2.
+
+"Near-final" is the version before the code review fixes. It scored 96 at 4 calls, so expect a couple of points of drift between runs.
 
 ## Search and "what changed", no model involved
 
@@ -29,11 +31,11 @@ At 4 calls, 13 questions went from wrong to right and 3 went from right to wrong
 | Right page in the top 8, full question typed in | 16 of 43 (37%) | 39 of 43 (91%) |
 | Both releases' pages found, keyword search | 9 of 13 (69%) | 13 of 13 (100%) |
 | `what_changed` shows the release note | 0 of 22 (0%) | 21 of 22 (95%) |
-| `what_changed` shows a change the release notes leave out | 0 of 13 (0%) | 9 of 13 (69%) |
+| `what_changed` shows a change the release notes leave out | 0 of 13 (0%) | 10 of 13 (77%) |
 | Trap questions that get a weak match warning | no warning existed | 16 of 22 (73%) |
 | Good results that get the warning by mistake | no warning existed | 4 of 38 (11%) |
-| Median search time, keywords | 85 ms | 137 ms |
-| Median search time, full question | 1,373 ms | 169 ms |
+| Median search time, keywords (30 lookups from the whole set) | 84 ms | 130 ms |
+| Median search time, full question (same 30) | 1,364 ms | 179 ms |
 
 The "before" `what_changed` figures are for a server without a products.tsv. A product map would have found some of those pages.
 
@@ -49,17 +51,17 @@ The "before" `what_changed` figures are for a server without a products.tsv. A p
 ## Where it still fails
 
 - **Search**, right page not in the top 8 for the keyword query: `ai-l06`, `crm-l10`, `plat-l01`, `plat-l03`, `plat-l06`.
-- **`what_changed`**, change not shown: `crm-d05` (release note), `ai-c02`, `crm-c04`, `ops-c03`, `plat-c02` (page comparison).
-- **Answers, 4 calls**: `ops-l02` and `plat-d05` were wrongly reported as not in the docs. `ai-d06` and `esm-d02` read as right to a person but missed the accepted wording, and they stay counted as wrong. `plat-d05` failed in all four runs.
+- **`what_changed`**, change not shown: `crm-d05` (release note), `ai-c02`, `ops-c03`, `plat-c02` (page comparison).
+- **Answers, 4 calls**: `esm-l08`, `plat-c01`, `plat-c04` and `plat-d05` were wrongly reported as not in the docs. `ops-l02` gave the limit but not the property name. `esm-d02` reads as right to a person but missed the accepted wording, and it stays counted as wrong. `plat-d05` failed in four of the five runs.
 - **The first result is right only 58% of the time.** A model has to read past it.
 
 ## Method
 
 - **Questions.** Six Claude agents wrote 170 questions across IT, employee, customer, security, risk, platform and AI products. They read the docs directly and were not allowed to use this server's search. Three other agents then checked every question against the docs: 4 were dropped and 49 corrected. No person has reviewed the set.
 - **Kinds.** 72 single facts, 22 comparisons between releases, 36 release note questions and 36 traps (invented features, features from a later release, and things product docs never cover, such as prices).
-- **Held-back split.** A hash of each question's id put 66 questions in a practice set and 100 in a test set. Fixes were tuned on the practice set only. The tables above show the test set.
+- **Held-back split.** A hash of each question's id put 66 questions in a practice set and 100 in a test set. Fixes were tuned on the practice set only. The tables above show the test set. After the first test run, a code review found that search was dropping words such as "change" and "release", so "change management" searched for "management". No benchmark question had caught it. That and seven smaller bugs were fixed, and the "after" figures were measured again.
 - **Checking.** Each answer is tied to a sentence on a docs page, stored as a hash because the docs text belongs to ServiceNow. The runner first confirms that every sentence is still there and every trap is still absent. Plain code does the grading, not a model.
-- **Limits.** Each figure comes from one run on small groups, so a few points either way mean little. The 4 call limit was added after the 8 call round showed almost no difference between the versions. Claude agents answered in batches of ten through a script that calls the same tools. In the 4 call round, that script logged every call, and every quote but one was found in the logged output. `answer.py` below asks one question per fresh session with no call limit. Its Claude Code path has not been run end to end yet, so expect its numbers to differ somewhat.
+- **Limits.** Each figure comes from one run on small groups, so a few points either way mean little. The 4 call limit was added after the 8 call round showed almost no difference between the versions. Claude agents answered in batches of ten through a script that calls the same tools. In the 4 call runs, that script logged every call, and every quote but one was found in the logged output. `answer.py` below asks one question per fresh session with no call limit. Its Claude Code path has not been run end to end yet, so expect its numbers to differ somewhat.
 
 ## Run it yourself
 
