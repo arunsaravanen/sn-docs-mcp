@@ -231,6 +231,7 @@ def test_no_em_dash_in_repo():
     bad = []
     files = [p for p in (ROOT / "src").rglob("*") if p.is_file() and "__pycache__" not in p.parts]
     files += [p for p in (ROOT / "tests").rglob("*") if p.is_file() and "__pycache__" not in p.parts]
+    files += [p for p in (ROOT / "bench").rglob("*") if p.is_file() and "__pycache__" not in p.parts]
     files += [ROOT / n for n in ("README.md", "BUILD.md", "pyproject.toml") if (ROOT / n).exists()]
     for p in files:
         try:

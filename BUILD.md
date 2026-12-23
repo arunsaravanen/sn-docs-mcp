@@ -6,7 +6,7 @@ How:
 - Reads a local clone of the public ServiceNowDocs repo straight from git objects, never checking it out or fetching.
 - Builds one SQLite full-text index per release family, keyed by commit, rebuilt in the background when the docs move.
 - Six tools (search, read a topic, what changed between releases, list families and products, search your own notes) that return compact text with links.
-Proof: 4 release families indexed (43,128 to 52,022 topics each, about 25 s per build), searches answer in under 0.2 s, 103 tests pass. Screenshots: docs/show/ (to add).
+Proof: 4 release families indexed (43,128 to 52,022 topics each, about 25 s per build), searches answer in under 0.2 s, 127 tests pass. Benchmark (2026-12-23, 100 held-back questions, 4 tool calls each): 96 right, up from 86, see bench/RESULTS.md. Screenshots: docs/show/ (to add).
 Links: repo https://github.com/arunsaravanen/sn-docs-mcp · live none
 Learned: (Arun to write, 2 to 3 lines in his own words)
 Clickable: yes
