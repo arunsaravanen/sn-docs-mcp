@@ -144,6 +144,16 @@ def test_what_changed_compares_pages_when_release_notes_are_silent(server):
     assert "brazil only: Reserve items for a colleague using On behalf of in the form." in out
 
 
+def test_what_changed_needs_two_families(server):
+    out = call(server, "what_changed", product="wsd", from_family="brazil", to_family="brazil")
+    assert out == "Give two different release families to compare."
+
+
+def test_what_changed_says_when_no_page_matches(server):
+    out = call(server, "what_changed", product="WSD", from_family="zurich", to_family="brazil", query="updated")
+    assert "Workplace delta" in out and "No compared page matches the query." in out
+
+
 def test_what_changed_total_is_capped(server, monkeypatch):
     from sn_docs_mcp.delta import DeltaPage
     pages = [DeltaPage(f"P{i}", f"p{i}", f"l{i}", "x" * 7000) for i in range(10)]

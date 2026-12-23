@@ -41,16 +41,17 @@ _FETCH = (
 # what_changed reads them; search leaves them out unless the product filter asks for them.
 _DELTA = "markdown/delta-"
 
-# Words that carry the grammar of a question, not its subject.
+# Words that carry the grammar of a question, not its subject. Leave out words that also name
+# products or records: change, release, now, it, use. "Change management" is not "management".
 _STOP = frozenset(
     "a about after again all already also am an and any are as at be been before being but by can "
-    "change changed changes could did do does doing don during each else ever every for from get gets "
-    "give gives had has have having here how i if in into is it its just kind let like ll long many "
-    "may me might much must my need needs no not now of on once one only or our out over per please "
+    "could did do does doing don during each else ever every for from get gets "
+    "give gives had has have having here how i if in into is its just kind let like ll long many "
+    "may me might much must my need needs no not of on once one only or our out over per please "
     "re s say says should so some still t tell than that the their them then there these they this "
-    "those through to too under until up us use used using ve versus via vs want wants was we were "
+    "those through to too under until up us ve versus via vs want wants was we were "
     "what when where whether which while who whom whose why will with within without won would yes "
-    "yet you your servicenow release".split()
+    "yet you your servicenow".split()
 )
 MAX_COVERAGE_WORDS = 8  # a longer query is a sentence, where a missing word means little
 

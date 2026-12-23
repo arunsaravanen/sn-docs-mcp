@@ -48,3 +48,14 @@ def test_markup_and_step_numbers_are_not_changes(docs_upstream, docs_repo):
     git(docs_repo, "fetch", "-q", "origin")
     c = compare_pages(docs_repo, {}, NAME, "zurich", "brazil", "select save overview")
     assert "Overview" not in [p.title for p in c.pages]
+
+
+def test_small_but_real_edits_are_changes(docs_upstream, docs_repo):
+    for branch, value in (("zurich", "Wait -5 (1.5 max) for a/write"), ("brazil", "Wait 5 (15 max) for b/write")):
+        git(docs_upstream, "checkout", "-q", branch)
+        write(docs_upstream, OVERVIEW, topic("Overview", "x", branch, "concept", value))
+        git(docs_upstream, "add", "-A")
+        git(docs_upstream, "commit", "-q", "-m", "edit")
+    git(docs_repo, "fetch", "-q", "origin")
+    page = compare_pages(docs_repo, {}, NAME, "zurich", "brazil", "wait max").pages[0]
+    assert (page.was, page.now) == (["Wait -5 (1.5 max) for a/write"], ["Wait 5 (15 max) for b/write"])

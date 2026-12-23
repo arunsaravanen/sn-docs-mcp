@@ -55,12 +55,13 @@ def _safe(fn: Callable[..., str]) -> Callable[..., str]:
     return wrapper
 
 
-def _comparison_text(c: Comparison, from_family: str, to_family: str) -> str:
+def _comparison_text(c: Comparison, from_family: str, to_family: str, query: str | None) -> str:
     lines = [
         "", "",
         f"# Docs pages compared, {from_family} against {to_family} (not release notes)",
-        f"folders: {', '.join(c.folders)}",
-        f"{c.changed} pages differ, {c.added} only in {to_family}, {c.removed} only in {from_family}. "
+        f"folders: {', '.join(c.folders)}"
+        + (f" ({c.more_folders} more fit the name; give a folder path to pick one)" if c.more_folders else ""),
+        f"{c.changed} pages edited, {c.added} only in {to_family}, {c.removed} only in {from_family}. "
         "A docs edit is not always a product change.",
     ]
     for p in c.pages:
@@ -72,7 +73,9 @@ def _comparison_text(c: Comparison, from_family: str, to_family: str) -> str:
         lines += [f"{from_family} only: {ln}" for ln in p.was]
         lines += [f"{to_family} only: {ln}" for ln in p.now]
     if not c.pages:
-        lines.append("Add a query to see the lines that differ.")
+        lines.append(
+            "No compared page matches the query." if query else "Add a query to see the lines that differ."
+        )
     return "\n".join(lines)
 
 
@@ -157,7 +160,9 @@ def build_server(cfg: Config) -> FastMCP:
                 f"[only the parts that match, from {len(body)} characters]"
             )
         out = f"# {t.title}\nlink: {t.link}\n\n{body[:max_chars].rstrip()}"
-        if cut:
+        if cut and query:
+            out += f"\n\n[no part matches the query; cut at {max_chars} characters]"
+        elif cut:
             out += f"\n\n[cut at {max_chars} characters; ask with a query or a larger max_chars for more]"
         return out
 
@@ -167,6 +172,9 @@ def build_server(cfg: Config) -> FastMCP:
         write it, a key from list_products or a docs folder. Give a query to narrow it: you then get
         the matching release notes plus the docs pages whose text differs between the releases."""
         key = product.lower().strip()
+        query = (query or "").strip() or None
+        if from_family == to_family:
+            raise ValueError("Give two different release families to compare.")
         products = _products()
         problem = None
         try:
@@ -185,7 +193,7 @@ def build_server(cfg: Config) -> FastMCP:
         if not pages:
             out += "\n\n" + (str(problem) if problem else "No release notes match this product.")
         # Compared pages are few and capped, so the release notes give way to them.
-        tail = _comparison_text(compared, from_family, to_family) if compared else ""
+        tail = _comparison_text(compared, from_family, to_family, query) if compared else ""
         for shown, p in enumerate(pages):
             block = "\n".join(["", f"## {p.title}", f"link: {p.link}", "", p.text])
             if shown and len(out) + len(block) + len(tail) > MAX_TOTAL_CHARS:

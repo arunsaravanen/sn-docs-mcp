@@ -53,7 +53,12 @@ def test_question_words_and_release_names_are_dropped():
     families = frozenset({"brazil", "zurich"})
     assert query_terms("How do I reserve a desk in Brazil?", families) == ["reserve", "desk"]
     assert query_terms("the desk, the Desk", families) == ["desk"]
-    assert query_terms("what is it", families) == ["what", "is", "it"]  # nothing else to go on
+    assert query_terms("what is this", families) == ["what", "is", "this"]  # nothing else to go on
+
+
+@pytest.mark.parametrize("name", ["change management", "release management", "now assist", "use case"])
+def test_product_words_are_searched(name):
+    assert query_terms(name) == name.split()
 
 
 def test_weak_match_names_the_missing_words(ready):

@@ -58,6 +58,7 @@ def resolve_product(name: str, products: dict[str, Product]) -> list[str]:
 
 _PAREN = re.compile(r"\([^)]*\)")
 _NON_ALNUM = re.compile(r"[^a-z0-9]+")
+SHORT = 4  # letters; shorter names turn up inside unrelated words
 _OLD_AI, _NEW_AI = "nowassist", "servicenowotto"  # renamed between Zurich and Brazil
 
 
@@ -79,6 +80,10 @@ def match_names(name: str, slugs: list[str]) -> list[str]:
         return []
     wanted = {want, want.replace(_OLD_AI, _NEW_AI), want.replace(_NEW_AI, _OLD_AI)}
     words = _words(name)
+    if len(want) <= SHORT:  # "AI" is not in "retail"
+        return [s for s in slugs if s == want] or [
+            s for s in slugs if s.startswith(want) or s.endswith(want)
+        ]
     for test in (
         lambda s: s in wanted,
         lambda s: any(w in s for w in wanted),

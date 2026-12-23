@@ -75,6 +75,11 @@ def test_match_names(name, expected):
     assert match_names(name, SLUGS) == expected
 
 
+def test_a_short_name_is_not_found_inside_a_word():
+    assert match_names("AI", ["retail", "aisearch", "platform"]) == ["aisearch"]
+    assert match_names("ATF", ["platform"]) == []
+
+
 def test_closest_names_ignores_generic_words():
     assert closest_names("Legal Matter Management", SLUGS) == ["legalrequestmanagement"]
     assert closest_names("Workplace Management", SLUGS) == []

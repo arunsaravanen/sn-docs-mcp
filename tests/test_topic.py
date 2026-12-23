@@ -1,4 +1,4 @@
-from sn_docs_mcp.topic import link_for, parse_topic, strip_html, passages
+from sn_docs_mcp.topic import has_term, link_for, parse_topic, strip_html, passages
 
 BASE = "https://github.com/ServiceNow/ServiceNowDocs/blob"
 
@@ -109,3 +109,15 @@ def test_link_has_no_markdown_escapes():
     assert link_for({"canonical_url": "https://example.invalid/a\\_b.html"}, "brazil", "x.md") == (
         "https://example.invalid/a_b.html"
     )
+
+
+def test_passages_reads_inside_a_long_table():
+    table = "\n".join(["Name | Value", *[f"row{i} | filler" for i in range(100)], "timeout | 30", "last | x"])
+    found = passages(f"Intro\n\n{table}", ["timeout"], 200)
+    assert "Name | Value" in found and "timeout | 30" in found
+    assert len(found) < 250
+
+
+def test_has_term_matches_singular_and_plural():
+    assert has_term("the limit applies", "limits") and has_term("a policy", "policies")
+    assert not has_term("acces", "access")

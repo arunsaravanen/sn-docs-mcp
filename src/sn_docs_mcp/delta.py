@@ -9,7 +9,7 @@ from pathlib import Path
 from sn_docs_mcp.gitdocs import list_dir, read_file, release_families, resolve_ref
 from sn_docs_mcp.index import query_terms
 from sn_docs_mcp.products import Product, closest_names, match_names
-from sn_docs_mcp.topic import parse_topic, strip_html
+from sn_docs_mcp.topic import has_term, parse_topic, strip_html
 
 _ROW = re.compile(r"<tr\b[^>]*>(.*?)</tr>", re.I | re.S)
 _CELL = re.compile(r"<t([dh])\b[^>]*>(.*?)</t[dh]>", re.I | re.S)
@@ -85,7 +85,7 @@ def _pick(lines: list[str], terms: list[str], need: int) -> str:
         if not is_row and ln.startswith("#"):
             heading = text
             continue
-        if terms and sum(t in text.lower() for t in terms) < need:
+        if terms and sum(has_term(text.lower(), t) for t in terms) < need:
             continue
         if heading and heading != shown_heading:
             out.append(heading)

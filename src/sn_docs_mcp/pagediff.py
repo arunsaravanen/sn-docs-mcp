@@ -13,13 +13,16 @@ from pathlib import Path
 from sn_docs_mcp.gitdocs import list_blobs, read_blobs, resolve_ref
 from sn_docs_mcp.index import query_terms
 from sn_docs_mcp.products import Product, match_names, path_globs, slug
-from sn_docs_mcp.topic import Topic, parse_topic, strip_html
+from sn_docs_mcp.topic import Topic, has_term, parse_topic, strip_html
 
 _STEP = re.compile(r"^\d+\.\s+")
+_TITLE = re.compile(r"^title: *(.+)$", re.M)
+_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+_MARKUP = re.compile(r"[*`#|\\]")
 _NAV = re.compile(r"\[[^\]]*\]\([^)]*\)")  # a line that is only a link to a related page
 
 MAX_FOLDERS = 3
-MAX_FILES = 1500  # changed files read for one question
+MAX_PARSED = 200  # pages compared line by line, after a quick look at all of them
 MAX_PAGE_CHARS = 2500
 
 
@@ -36,45 +39,61 @@ class PageChange:
 @dataclass(frozen=True)
 class Comparison:
     folders: list[str]
+    more_folders: int  # folders that also fit the name but were not compared
     changed: int
     added: int
     removed: int
     pages: list[PageChange]  # best matches for the query, empty without one
 
 
-def find_folders(paths: set[str], products: dict[str, Product], name: str) -> list[str]:
-    """Globs for the docs folders a product name, key or folder path means."""
+def find_folders(paths: set[str], products: dict[str, Product], name: str) -> tuple[list[str], int]:
+    """Globs for the docs folders a product name, key or folder path means, and how many were left out."""
     key = name.lower().strip().strip("/").removeprefix("markdown/")
     if key in products:
-        return path_globs(products[key])
+        return path_globs(products[key]), 0
     folders = {p.rsplit("/", 1)[0] for p in paths} - {"markdown"}
     folders = {f for f in folders if not f.startswith("markdown/delta-")}
     if f"markdown/{key}" in folders:
-        return [f"markdown/{key}/*"]
+        return [f"markdown/{key}/*"], 0
     by_slug: dict[str, list[str]] = {}
     for f in sorted(folders):
         by_slug.setdefault(slug(f), []).append(f)
     found = [f for s in match_names(key, sorted(by_slug, key=len)) for f in by_slug[s]]
-    return [f"{f}/*" for f in found[:MAX_FOLDERS]]
+    return [f"{f}/*" for f in found[:MAX_FOLDERS]], max(0, len(found) - MAX_FOLDERS)
+
+
+def _key(line: str) -> str:
+    """What a reader sees of a line: names, numbers and punctuation stay, markup goes."""
+    return " ".join(_MARKUP.sub("", _LINK.sub(r"\1", line)).lower().split()).rstrip(" .,;:")
 
 
 def _lines(topic: Topic) -> dict[str, str]:
-    """Visible lines of a page, keyed by their words so markup, spacing and step numbers do not count."""
+    """Visible lines of a page, keyed so that markup, spacing and step numbers do not count."""
     out = {}
     for line in strip_html(topic.body).split("\n"):
         line = _STEP.sub("", line)
         if _NAV.fullmatch(line):
             continue
-        key = " ".join(slug(w) for w in line.split()).strip()
+        key = _key(line)
         if key:
             out.setdefault(key, " ".join(line.split()))
     return out
 
 
 def _hits(text: str, terms: list[str]) -> int:
-    # A crude stem: "reservations" should find "reservation", "limits" should find "limit".
     text = text.lower()
-    return sum((t[:-1] if len(t) > 4 else t) in text for t in terms)
+    return sum(has_term(text, t) for t in terms)
+
+
+def _title(raw: str) -> str:
+    found = _TITLE.search(raw[:2000])
+    return found.group(1).strip().strip("\"'") if found else ""
+
+
+def _rough(before: str, after: str, terms: list[str]) -> int:
+    """Terms in the title or in raw lines that differ: a cheap first look at a pair of pages."""
+    a, b = set(before.split("\n")), set(after.split("\n"))
+    return _hits("\n".join([_title(after or before), *(a ^ b)]), terms)
 
 
 def _cut(lines: list[str], terms: list[str], room: int) -> list[str]:
@@ -104,7 +123,7 @@ def compare_pages(
     if None in refs:
         return None
     old, new = (list_blobs(docs, ref) for ref in refs)
-    globs = find_folders(set(old) | set(new), products, product)
+    globs, more = find_folders(set(old) | set(new), products, product)
     if not globs:
         return None
     old, new = (
@@ -112,37 +131,45 @@ def compare_pages(
         for side in (old, new)
     )
     # Pages that only moved or got a new file name keep the same blob or the same title.
-    pairs = {p: p for p in old.keys() & new.keys() if old[p] != new[p]}
+    pairs = {p: p for p in sorted(old.keys() & new.keys()) if old[p] != new[p]}
     gone, fresh = sorted(old.keys() - new.keys()), sorted(new.keys() - old.keys())
     same_blob = {old[p] for p in gone} & {new[p] for p in fresh}
     gone = [p for p in gone if old[p] not in same_blob]
     fresh = [p for p in fresh if new[p] not in same_blob]
 
-    texts = read_blobs(docs, [old[p] for p in [*pairs, *gone]] + [new[p] for p in [*pairs, *fresh]])
-    olds = {p: parse_topic(p, texts.get(old[p], ""), from_family) for p in [*pairs, *gone][:MAX_FILES]}
-    news = {p: parse_topic(p, texts.get(new[p], ""), to_family) for p in [*pairs, *fresh][:MAX_FILES]}
-    by_title = {olds[p].title: p for p in gone if p in olds}
+    pair_oids = [oid for p in pairs for oid in (old[p], new[p])] if query else []
+    texts = read_blobs(docs, [*pair_oids, *(old[p] for p in gone), *(new[p] for p in fresh)])
+    by_title = {_title(texts.get(old[p], "")): p for p in gone}
+    by_title.pop("", None)
     for p in fresh:
-        if p in news and news[p].title in by_title:
-            pairs[p] = by_title.pop(news[p].title)
-    gone = [p for p in gone if p not in pairs.values()]
+        if before := by_title.pop(_title(texts.get(new[p], "")), None):
+            pairs[p] = before
+    moved = set(pairs.values())
+    gone = [p for p in gone if p not in moved]
     fresh = [p for p in fresh if p not in pairs]
 
-    terms = query_terms(query, frozenset({from_family, to_family})) if query and query.strip() else []
+    folders = [g.removeprefix("markdown/").removesuffix("/*") for g in globs]
+    counts = (folders, more, len(pairs), len(fresh), len(gone))
+    terms = query_terms(query, frozenset({from_family, to_family})) if query else []
+    if not terms:
+        return Comparison(*counts, [])
+
+    def raw(before: str | None, after: str | None) -> tuple[str, str]:
+        return (texts.get(old[before], "") if before else "", texts.get(new[after], "") if after else "")
+
+    candidates = [(pairs[p], p) for p in sorted(pairs)] + [(p, None) for p in gone] + [(None, p) for p in fresh]
+    rough = [(_rough(*raw(*c), terms), i) for i, c in enumerate(candidates)]
+    rough = sorted((r for r in rough if 2 * r[0] >= len(terms)), key=lambda r: (-r[0], r[1]))
     scored: list[tuple[float, PageChange]] = []
-    changed = 0
-    candidates = [(pairs[p], p) for p in pairs] + [(p, None) for p in gone] + [(None, p) for p in fresh]
-    for before, after in candidates:
-        a, b = olds.get(before), news.get(after)
-        if (before and a is None) or (after and b is None):
-            continue
+    for _, i in rough[:MAX_PARSED]:
+        before, after = candidates[i]
+        raw_a, raw_b = raw(before, after)
+        a = parse_topic(before, raw_a, from_family) if before else None
+        b = parse_topic(after, raw_b, to_family) if after else None
         la, lb = _lines(a) if a else {}, _lines(b) if b else {}
         was = [v for k, v in la.items() if k not in lb]
         now = [v for k, v in lb.items() if k not in la]
         if not was and not now:
-            continue
-        changed += bool(a and b)
-        if not terms:
             continue
         title = (b or a).title
         in_lines, anywhere = _hits(" ".join(was + now), terms), _hits(" ".join([title, *was, *now]), terms)
@@ -159,5 +186,4 @@ def compare_pages(
             ),
         ))
     scored.sort(key=lambda s: -s[0])
-    folders = [g.removeprefix("markdown/").removesuffix("/*") for g in globs]
-    return Comparison(folders, changed, len(fresh), len(gone), [c for _, c in scored[:limit]])
+    return Comparison(*counts, [c for _, c in scored[:limit]])

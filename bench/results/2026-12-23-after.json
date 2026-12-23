@@ -13,15 +13,15 @@
    "Lookup, keywords: right page in top 8": "27/29 (93%)",
    "Lookup, keywords: answer readable at default length": "27/29 (93%)",
    "Lookup, full question: right page in top 1": "18/29 (62%)",
-   "Lookup, full question: right page in top 3": "21/29 (72%)",
+   "Lookup, full question: right page in top 3": "22/29 (76%)",
    "Lookup, full question: right page in top 8": "26/29 (90%)",
    "Lookup, full question: answer readable at default length": "26/29 (90%)",
    "Compare, both releases, keywords: right page in top 1": "7/9 (78%)",
    "Compare, both releases, keywords: right page in top 3": "8/9 (89%)",
    "Compare, both releases, keywords: right page in top 8": "8/9 (89%)",
    "Compare, both releases, keywords: answer readable at default length": "8/9 (89%)",
-   "Compare, both releases, full question: right page in top 1": "3/9 (33%)",
-   "Compare, both releases, full question: right page in top 3": "6/9 (67%)",
+   "Compare, both releases, full question: right page in top 1": "5/9 (56%)",
+   "Compare, both releases, full question: right page in top 3": "7/9 (78%)",
    "Compare, both releases, full question: right page in top 8": "8/9 (89%)",
    "Compare, both releases, full question: answer readable at default length": "8/9 (89%)",
    "Release note questions: what_changed shows the change": "14/14 (100%)",
@@ -44,78 +44,78 @@
    "Compare, both releases, keywords: answer readable at default length": "13/13 (100%)",
    "Compare, both releases, full question: right page in top 1": "6/13 (46%)",
    "Compare, both releases, full question: right page in top 3": "9/13 (69%)",
-   "Compare, both releases, full question: right page in top 8": "10/13 (77%)",
-   "Compare, both releases, full question: answer readable at default length": "10/13 (77%)",
+   "Compare, both releases, full question: right page in top 8": "12/13 (92%)",
+   "Compare, both releases, full question: answer readable at default length": "12/13 (92%)",
    "Release note questions: what_changed shows the change": "21/22 (95%)",
-   "Undocumented changes: what_changed shows the change": "9/13 (69%)",
+   "Undocumented changes: what_changed shows the change": "10/13 (77%)",
    "Traps: search says the match is weak": "16/22 (73%)",
    "Lookups found: search wrongly says weak": "4/38 (11%)"
   }
  },
  "search_ms": {
   "query": [
-   316.20773900067434,
-   129.31176599977334,
-   120.39364200063574,
-   181.0354239996741,
-   104.20193499976449,
-   208.56141799959005,
-   146.02569300041068,
-   106.45728899999085,
-   96.61554900048941,
-   141.48714000020846,
-   101.80547699928866,
-   225.25228599988623,
-   184.741541999756,
-   142.01091999984783,
-   123.12096000005113,
-   130.06648900045548,
-   90.39278299951548,
-   137.31061699945712,
-   107.79077900042466,
-   45.30187399996066,
-   89.06983599990781,
-   156.4047740002934,
-   55.3376620000563,
-   142.5609070001883,
-   184.67720900025597,
-   164.97641200021462,
-   92.35619000082806,
-   119.80708000010054,
-   148.41561800039926,
-   142.89558899963595
+   312.12167299963767,
+   126.19592000010016,
+   127.36793400017632,
+   189.5863849995294,
+   107.26375600006577,
+   185.72150699947088,
+   143.8660230005553,
+   106.15540199978568,
+   99.65224900042813,
+   140.26420899972436,
+   104.623098999582,
+   235.9208169991689,
+   178.57739200007927,
+   137.2077400001217,
+   120.24608499996248,
+   128.16878300054668,
+   87.91676100008772,
+   131.36970499999734,
+   104.15304399975867,
+   48.57108899977902,
+   93.44938499998534,
+   159.35027900013665,
+   53.02989799929492,
+   147.30243800022436,
+   175.64534499979345,
+   164.87301100005425,
+   93.1705389994022,
+   116.18962499960617,
+   146.7737399998441,
+   141.53445200008719
   ],
   "question": [
-   184.28761100039992,
-   174.84315300043818,
-   196.15435499963496,
-   197.1109410005738,
-   112.95751099987683,
-   193.5737390003851,
-   169.3993290000435,
-   194.13141200038808,
-   139.70298399999592,
-   167.69874400051776,
-   138.5179650005739,
-   168.496695999238,
-   218.427067000448,
-   161.70468100062863,
-   192.40153499958979,
-   154.60712699950818,
-   169.7557079996841,
-   175.98114700012957,
-   151.52438600034657,
-   166.89795199999935,
-   174.37862299993867,
-   167.75035399950866,
-   166.7661940000471,
-   153.58282100078213,
-   169.10072199971182,
-   183.546381999804,
-   165.4511119995732,
-   186.35932300003333,
-   142.54139300010138,
-   177.99754799943912
+   202.67579200026375,
+   177.07145100030175,
+   208.38710899988655,
+   231.32456500025,
+   110.20160900079645,
+   211.46782899995742,
+   165.77151799992862,
+   209.0001669994308,
+   139.84321299994917,
+   167.36377399956837,
+   136.44306599962874,
+   176.5811470004337,
+   226.29978399982065,
+   154.02068699950178,
+   221.55380200001673,
+   157.36693800045032,
+   204.8981020006977,
+   187.173740999242,
+   180.1793180002278,
+   158.708265000314,
+   184.65181600004144,
+   168.39302299922565,
+   178.99160700017092,
+   179.31884700010414,
+   174.80121900007362,
+   183.35454400039453,
+   174.5099020008638,
+   195.55574500009243,
+   155.20600699983333,
+   179.53258299985464
   ]
  },
  "rows": [
@@ -146,7 +146,7 @@
    },
    "question": {
     "weak": false,
-    "rank": 2,
+    "rank": 1,
     "readable": true
    },
    "what_changed": true
@@ -444,7 +444,7 @@
    },
    "question": {
     "weak": false,
-    "rank": 2,
+    "rank": 1,
     "readable": true
    },
    "what_changed": true
@@ -479,7 +479,7 @@
     "rank": 1,
     "readable": true
    },
-   "what_changed": false
+   "what_changed": true
   },
   {
    "id": "crm-d01",
@@ -789,9 +789,9 @@
     "readable": true
    },
    "question": {
-    "weak": true,
-    "rank": 0,
-    "readable": false
+    "weak": false,
+    "rank": 5,
+    "readable": true
    },
    "what_changed": true
   },
@@ -805,8 +805,8 @@
     "readable": true
    },
    "question": {
-    "weak": true,
-    "rank": 6,
+    "weak": false,
+    "rank": 3,
     "readable": true
    },
    "what_changed": true
@@ -821,8 +821,8 @@
     "readable": true
    },
    "question": {
-    "weak": true,
-    "rank": 2,
+    "weak": false,
+    "rank": 3,
     "readable": true
    },
    "what_changed": false
@@ -1340,8 +1340,8 @@
     "readable": true
    },
    "question": {
-    "weak": true,
-    "rank": 6,
+    "weak": false,
+    "rank": 3,
     "readable": true
    }
   },
@@ -1435,7 +1435,7 @@
     "weak": true
    },
    "question": {
-    "weak": true
+    "weak": false
    }
   },
   {
@@ -1446,7 +1446,7 @@
     "weak": true
    },
    "question": {
-    "weak": true
+    "weak": false
    }
   },
   {
@@ -1498,8 +1498,8 @@
    },
    "question": {
     "weak": false,
-    "rank": 0,
-    "readable": false
+    "rank": 8,
+    "readable": true
    },
    "what_changed": true
   },
@@ -1860,7 +1860,7 @@
    },
    "question": {
     "weak": false,
-    "rank": 2,
+    "rank": 3,
     "readable": true
    },
    "what_changed": true
