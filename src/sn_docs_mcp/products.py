@@ -1,8 +1,8 @@
 """Product map: product keys to docs folders and delta file globs."""
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
-from fnmatch import fnmatchcase
 from pathlib import Path
 
 
@@ -56,9 +56,45 @@ def resolve_product(name: str, products: dict[str, Product]) -> list[str]:
     return [f"markdown/{name}*"]
 
 
-def delta_matches(product: Product | None, name_filter: str, filename: str) -> bool:
-    if product is not None:
-        if product.delta_glob is None:
-            return False
-        return fnmatchcase(filename.lower(), product.delta_glob.lower())
-    return name_filter.lower() in filename.lower()
+_PAREN = re.compile(r"\([^)]*\)")
+_NON_ALNUM = re.compile(r"[^a-z0-9]+")
+_OLD_AI, _NEW_AI = "nowassist", "servicenowotto"  # renamed between Zurich and Brazil
+
+
+def slug(name: str) -> str:
+    """How the docs spell a product in a file name: letters and digits only."""
+    last = name.lower().rstrip("/").rsplit("/", 1)[-1]
+    return _NON_ALNUM.sub("", _PAREN.sub("", last).replace("&", "and"))
+
+
+def _words(name: str) -> list[str]:
+    last = name.lower().rstrip("/").rsplit("/", 1)[-1]
+    return [w for w in _NON_ALNUM.split(_PAREN.sub("", last)) if w not in ("", "and", "for", "in", "the")]
+
+
+def match_names(name: str, slugs: list[str]) -> list[str]:
+    """The slugs a product name means: exact spelling, then part of a name, then all its words."""
+    want = slug(name)
+    if not want:
+        return []
+    wanted = {want, want.replace(_OLD_AI, _NEW_AI), want.replace(_NEW_AI, _OLD_AI)}
+    words = _words(name)
+    for test in (
+        lambda s: s in wanted,
+        lambda s: any(w in s for w in wanted),
+        lambda s: all(w in s for w in words),
+    ):
+        found = [s for s in slugs if test(s)]
+        if found:
+            return found
+    return []
+
+
+_GENERIC = frozenset({"management", "service", "services", "core", "operations", "application", "servicenow"})
+
+
+def closest_names(name: str, slugs: list[str], limit: int = 5) -> list[str]:
+    """Slugs that share the words that set this product apart, for a helpful error."""
+    words = [w for w in _words(name) if w not in _GENERIC and len(w) > 2]
+    score = {s: sum(len(w) for w in words if w in s) for s in slugs}
+    return sorted((s for s in slugs if score[s]), key=lambda s: (-score[s], len(s)))[:limit]

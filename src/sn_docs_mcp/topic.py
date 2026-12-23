@@ -48,7 +48,7 @@ def _str(value) -> str:
 
 
 def link_for(meta: dict, family: str, path: str) -> str:
-    canonical = _str(meta.get("canonical_url"))
+    canonical = _str(meta.get("canonical_url")).replace("\\", "")  # the docs escape _ even in links
     return canonical or f"{GITHUB_BLOB}/{family}/{path}"
 
 
@@ -95,3 +95,29 @@ def strip_html(text: str) -> str:
             line = ""
         lines.append(line)
     return _BLANKS.sub("\n\n", "\n".join(lines)).strip()
+
+
+def passages(body: str, terms: list[str], max_chars: int) -> str:
+    """The parts of a long page that have the terms, in page order, with gaps marked."""
+    parts = body.split("\n\n")
+    lower = [p.lower() for p in parts]
+    # A word on every line says little, so each word counts for less the more parts have it.
+    weight = {t: 1 / (1 + sum(t in p for p in lower)) for t in terms}
+    score = [sum(w for t, w in weight.items() if t in p) for p in lower]
+    kept: set[int] = set()
+    room = max_chars
+    for i in sorted(range(len(parts)), key=lambda i: -score[i]):
+        if not score[i] or room <= 0:
+            break
+        for j in (i, i - 1, i + 1):  # the heading above and the line below usually finish the thought
+            if 0 <= j < len(parts) and j not in kept and len(parts[j]) <= room:
+                kept.add(j)
+                room -= len(parts[j]) + 2
+    out: list[str] = []
+    last = -1
+    for i in sorted(kept):
+        if i != last + 1:
+            out.append("[...]")
+        out.append(parts[i])
+        last = i
+    return "\n\n".join(out)

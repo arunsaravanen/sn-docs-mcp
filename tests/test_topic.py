@@ -1,4 +1,4 @@
-from sn_docs_mcp.topic import link_for, parse_topic, strip_html
+from sn_docs_mcp.topic import link_for, parse_topic, strip_html, passages
 
 BASE = "https://github.com/ServiceNow/ServiceNowDocs/blob"
 
@@ -96,3 +96,16 @@ def test_strip_html_br_and_inline_tags():
     assert strip_html("one<br>two").split("\n") == ["one", "two"]
     assert strip_html("a<b>b</b>c<span>d</span>") == "a b c d"
     assert strip_html("x   <i>y</i>  z") == "x y z"
+
+
+def test_passages_keeps_matching_parts_with_their_neighbours():
+    body = "\n\n".join(["Intro", "## Limits", "The upload limit is 5 files.", "After", *["Filler text"] * 50])
+    assert passages(body, ["upload"], 200) == "[...]\n\n## Limits\n\nThe upload limit is 5 files.\n\nAfter"
+    assert passages(body, ["zzz"], 200) == ""
+    assert len(passages(body, ["filler"], 200)) <= 210
+
+
+def test_link_has_no_markdown_escapes():
+    assert link_for({"canonical_url": "https://example.invalid/a\\_b.html"}, "brazil", "x.md") == (
+        "https://example.invalid/a_b.html"
+    )

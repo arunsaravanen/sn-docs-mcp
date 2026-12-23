@@ -20,7 +20,7 @@ Status = Literal["ready", "stale", "building", "missing"]
 
 STALE_NOTE = "Results may be one docs fetch behind; the index is rebuilding."
 BATCH = 1000
-SCHEMA_VERSION = "2"  # bump when the stored text or table layout changes
+SCHEMA_VERSION = "3"  # bump when the stored text or table layout changes
 
 _SCHEMA = (
     "CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT)",
@@ -29,12 +29,30 @@ _SCHEMA = (
     "tokenize='porter unicode61')",
 )
 
-_SEARCH = (
-    "SELECT title, topic_type, snippet(docs, 3, '', '', '...', 20), path, link, "
-    "bm25(docs, 0, 10, 4, 1) * "
-    "CASE WHEN topic_type IN ('concept', 'reference') THEN 1.15 ELSE 1.0 END AS score "
-    "FROM docs WHERE docs MATCH ?"
+# Rank first on rowids alone: cutting a snippet for every candidate made long questions take seconds.
+_RANK = "SELECT rowid, bm25(docs, 0, 10, 4, 1) AS score FROM docs WHERE docs MATCH ?"
+_ORDER = " ORDER BY score LIMIT ?"
+CANDIDATES = 50  # topics ranked again by how many of the words they have
+_FETCH = (
+    "SELECT title, topic_type, snippet(docs, 3, '', '', '...', 20), path, link "
+    "FROM docs WHERE docs MATCH ? AND rowid = ?"
 )
+# Combined release note pages repeat everything and crowd out the page that answers the question.
+# what_changed reads them; search leaves them out unless the product filter asks for them.
+_DELTA = "markdown/delta-"
+
+# Words that carry the grammar of a question, not its subject.
+_STOP = frozenset(
+    "a about after again all already also am an and any are as at be been before being but by can "
+    "change changed changes could did do does doing don during each else ever every for from get gets "
+    "give gives had has have having here how i if in into is it its just kind let like ll long many "
+    "may me might much must my need needs no not now of on once one only or our out over per please "
+    "re s say says should so some still t tell than that the their them then there these they this "
+    "those through to too under until up us use used using ve versus via vs want wants was we were "
+    "what when where whether which while who whom whose why will with within without won would yes "
+    "yet you your servicenow release".split()
+)
+MAX_COVERAGE_WORDS = 8  # a longer query is a sentence, where a missing word means little
 
 _NON_WORD = re.compile(r"\W+")
 
@@ -169,15 +187,37 @@ def _is_current(path: Path, commit: str) -> bool:
     return meta.get("commit") == commit and meta.get("schema") == SCHEMA_VERSION
 
 
-def _match_expr(query: str) -> list[str]:
-    tokens = [t for t in _NON_WORD.split(query or "") if t]
+def query_terms(query: str, families: frozenset[str] = frozenset()) -> list[str]:
+    """The words worth searching for: no question grammar, no release names, no repeats."""
+    tokens = [t.lower() for t in _NON_WORD.split(query or "") if t]
     if not tokens:
         raise ValueError("Give a few words to search for.")
-    quoted = [f'"{t}"' for t in tokens]
-    exprs = [" ".join(quoted)]
-    if len(quoted) > 1:
-        exprs.append(" OR ".join(quoted))
-    return exprs
+    kept = [t for t in tokens if t not in _STOP and t not in families]
+    return list(dict.fromkeys(kept or tokens))
+
+
+def _quote(term: str) -> str:
+    return f'"{term}"'
+
+
+def _having(con: sqlite3.Connection, terms: list[str], rowids: list[int]) -> dict[str, set[int]]:
+    """For each term, which of these topics have it."""
+    marks = ",".join("?" * len(rowids))
+    sql = f"SELECT rowid FROM docs WHERE docs MATCH ? AND rowid IN ({marks})"
+    return {t: {r[0] for r in con.execute(sql, [_quote(t), *rowids])} for t in terms}
+
+
+def _weak_note(having: dict[str, set[int]], rowids: list[int]) -> str:
+    """A warning when no returned topic has all the words, naming the ones none of them has."""
+    shown = set(rowids)
+    if not shown or shown.intersection(*having.values()):
+        return ""
+    nowhere = [t for t, ids in having.items() if not ids & shown]
+    detail = f" Not in any of them: {', '.join(nowhere)}." if nowhere else ""
+    return (
+        f"Weak match: no result has all of your words.{detail} "
+        "Read the pages before you answer; the docs may not cover this."
+    )
 
 
 def _short_reason(error: Exception) -> str:
@@ -196,6 +236,12 @@ class IndexManager:
         self._lock = threading.Lock()
         self._threads: dict[str, threading.Thread] = {}
         self._errors: dict[str, Exception] = {}
+        self._families: frozenset[str] | None = None
+
+    def _family_names(self) -> frozenset[str]:
+        if self._families is None:  # reading the dates costs one git call per branch
+            self._families = frozenset(f.name for f in release_families(self.cfg.docs_dir))
+        return self._families
 
     def _building(self, family: str) -> bool:
         t = self._threads.get(family)
@@ -253,7 +299,7 @@ class IndexManager:
         topic_type: str | None = None,
         limit: int = 8,
     ) -> tuple[list[Hit], str]:
-        exprs = _match_expr(query)
+        terms = query_terms(query, self._family_names())
         previous_error = self._errors.get(family)
         state = self.ensure(family)
         path = db_path(self.cfg, family)
@@ -265,22 +311,36 @@ class IndexManager:
                     f"Building the {family} index failed: {_short_reason(previous_error)}."
                 )
             raise IndexBuilding(family)
-        note = "" if state == "ready" else STALE_NOTE
-        sql = _SEARCH
+        notes = [] if state == "ready" else [STALE_NOTE]
+        sql = _RANK
         params: list[object] = []
         if globs:
             sql += " AND (" + " OR ".join("path GLOB ?" for _ in globs) + ")"
             params += globs
+        if not any(g.startswith(_DELTA) for g in globs or []):
+            sql += " AND path NOT GLOB ?"
+            params.append(f"{_DELTA}*")
         if topic_type:
             sql += " AND topic_type = ?"
             params.append(topic_type)
-        sql += " ORDER BY score LIMIT ?"
+        expr = " OR ".join(_quote(t) for t in terms)
         con = _connect_ro(path)
         try:
-            for expr in exprs:
-                rows = con.execute(sql, [expr, *params, max(1, int(limit))]).fetchall()
-                if rows:
-                    return [Hit(*row[:5]) for row in rows], note
+            limit = max(1, int(limit))
+            ranked = con.execute(
+                sql + _ORDER, [expr, *params, max(limit, CANDIDATES)]
+            ).fetchall()
+            weak = ""
+            rowids = [r[0] for r in ranked[:limit]]
+            if ranked and 1 < len(terms) <= MAX_COVERAGE_WORDS:
+                having = _having(con, terms, [r[0] for r in ranked])
+                # bm25 is negative, so a topic with more of the words gets a lower, better score.
+                ranked.sort(key=lambda r: r[1] * sum(r[0] in ids for ids in having.values()))
+                rowids = [r[0] for r in ranked[:limit]]
+                weak = _weak_note(having, rowids)
+            hits = [Hit(*con.execute(_FETCH, (expr, rowid)).fetchone()) for rowid in rowids]
         finally:
             con.close()
-        return [], note
+        if weak:
+            notes.insert(0, weak)
+        return hits, " ".join(notes)

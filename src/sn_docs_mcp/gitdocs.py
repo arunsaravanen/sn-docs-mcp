@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import subprocess
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -87,14 +87,12 @@ def release_families(docs: Path) -> list[Family]:
     return [f for f in list_families(docs) if f.name not in EXCLUDED_FAMILIES]
 
 
-def iter_markdown(
-    docs: Path, ref: str, prefix: str = "markdown/"
-) -> Iterator[tuple[str, str]]:
-    """Yield (path, text) for each .md blob, streaming through one cat-file process."""
+def list_blobs(docs: Path, ref: str, prefix: str = "markdown/") -> dict[str, str]:
+    """Path to object id for each .md blob; equal ids mean equal text."""
     r = _run(docs, "ls-tree", "-r", "-z", ref, "--", prefix)
     if r.returncode != 0:
         raise DocsError(f"Git could not list {ref} in the docs clone.")
-    entries: list[tuple[str, str]] = []
+    blobs: dict[str, str] = {}
     for rec in r.stdout.split(b"\0"):
         if not rec:
             continue
@@ -102,16 +100,19 @@ def iter_markdown(
         path = raw_path.decode("utf-8", errors="replace")
         parts = meta.split()
         if len(parts) == 3 and parts[1] == b"blob" and path.endswith(".md"):
-            entries.append((parts[2].decode(), path))
-    if not entries:
-        return
+            blobs[path] = parts[2].decode()
+    return blobs
+
+
+def _iter_blobs(docs: Path, oids: Iterable[str]) -> Iterator[tuple[str, str]]:
+    """Yield (object id, text), streaming through one cat-file process."""
     proc = subprocess.Popen(
         ["git", "-C", str(docs), "cat-file", "--batch"],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
     )
     try:
         assert proc.stdin is not None and proc.stdout is not None
-        for oid, path in entries:
+        for oid in oids:
             proc.stdin.write(oid.encode() + b"\n")
             proc.stdin.flush()
             header = proc.stdout.readline().split()
@@ -120,13 +121,31 @@ def iter_markdown(
             size = int(header[2])
             data = proc.stdout.read(size)
             proc.stdout.read(1)  # trailing newline
-            yield path, data.decode("utf-8", errors="replace")
+            yield oid, data.decode("utf-8", errors="replace")
     finally:
         if proc.stdin:
             proc.stdin.close()
         if proc.stdout:
             proc.stdout.close()
         proc.wait()
+
+
+def read_blobs(docs: Path, oids: Iterable[str]) -> dict[str, str]:
+    return dict(_iter_blobs(docs, dict.fromkeys(oids)))
+
+
+def iter_markdown(
+    docs: Path, ref: str, prefix: str = "markdown/"
+) -> Iterator[tuple[str, str]]:
+    """Yield (path, text) for each .md blob."""
+    by_oid: dict[str, list[str]] = {}
+    for path, oid in list_blobs(docs, ref, prefix).items():
+        by_oid.setdefault(oid, []).append(path)
+    if not by_oid:
+        return
+    for oid, text in _iter_blobs(docs, by_oid):
+        for path in by_oid[oid]:
+            yield path, text
 
 
 def read_file(docs: Path, ref: str, path: str) -> str | None:

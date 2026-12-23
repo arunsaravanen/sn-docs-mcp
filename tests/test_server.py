@@ -102,7 +102,7 @@ def test_get_topic_title_once(server, cfg, docs_upstream):
 
 def test_get_topic_cut(server):
     out = call(server, "get_topic", path="markdown/employee-service-management/workplace-reservation-management/reserve-workplace-items.md", max_chars=50)
-    assert out.endswith("[cut at 50 characters; ask with a larger max_chars for more]")
+    assert out.endswith("[cut at 50 characters; ask with a query or a larger max_chars for more]")
 
 
 def test_get_topic_bad_path(server):
@@ -132,6 +132,16 @@ def test_what_changed_unknown_family(server):
 def test_what_changed_query_no_match(server):
     out = call(server, "what_changed", product="wsd", from_family="zurich", to_family="brazil", query="zzzz")
     assert out == "No delta entries matched the query for wsd from zurich to brazil."
+
+
+def test_what_changed_compares_pages_when_release_notes_are_silent(server):
+    out = call(
+        server, "what_changed", product="Workplace Reservation Management",
+        from_family="zurich", to_family="brazil", query="reserve colleague",
+    )
+    assert "(0 pages)" in out.splitlines()[0]
+    assert "# Docs pages compared, zurich against brazil (not release notes)" in out
+    assert "brazil only: Reserve items for a colleague using On behalf of in the form." in out
 
 
 def test_what_changed_total_is_capped(server, monkeypatch):

@@ -1,5 +1,8 @@
+import pytest
+
 from sn_docs_mcp.products import (
-    delta_matches,
+    closest_names,
+    match_names,
     load_products,
     path_globs,
     resolve_product,
@@ -52,18 +55,26 @@ def test_resolve_unknown_is_prefix(products_tsv):
     assert resolve_product("now-platform", products) == ["markdown/now-platform*"]
 
 
-def test_delta_matches_product(products_tsv):
-    products = load_products(products_tsv)
-    assert delta_matches(products["wsd"], "", "brazil-zurich-WorkplaceX.md")
-    assert not delta_matches(products["wsd"], "", "brazil-zurich-legal.md")
+SLUGS = ["aisearch", "advancedaisearchmanagementtools", "midserver", "servicenowottoforhrservicedeliveryhrsd",
+         "contractmanagementpro", "employeecenter", "employeecenterpro", "legalrequestmanagement"]
 
 
-def test_delta_matches_no_glob():
-    from sn_docs_mcp.products import Product
+@pytest.mark.parametrize("name, expected", [
+    ("AI Search", ["aisearch"]),  # the exact name wins over longer names that contain it
+    ("MID Server", ["midserver"]),
+    ("Contract Management Pro (CMP)", ["contractmanagementpro"]),
+    ("Employee Center", ["employeecenter"]),
+    ("Now Assist for HR Service Delivery", ["servicenowottoforhrservicedeliveryhrsd"]),  # renamed
+    ("LEGAL", ["legalrequestmanagement"]),
+    ("Pro Contract", ["contractmanagementpro"]),
+    ("employee-service-management/employee-center-pro", ["employeecenterpro"]),
+    ("Zero Copy", []),
+    ("()", []),
+])
+def test_match_names(name, expected):
+    assert match_names(name, SLUGS) == expected
 
-    assert not delta_matches(Product("ec", [], None), "ec", "ec-notes.md")
 
-
-def test_delta_matches_name_filter():
-    assert delta_matches(None, "LEGAL", "x-legalservicedelivery-y.md")
-    assert not delta_matches(None, "hr", "x-legal.md")
+def test_closest_names_ignores_generic_words():
+    assert closest_names("Legal Matter Management", SLUGS) == ["legalrequestmanagement"]
+    assert closest_names("Workplace Management", SLUGS) == []
