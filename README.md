@@ -87,3 +87,7 @@ Tests build small fixture repositories in temp folders and never touch a real cl
 ## License
 
 MIT. ServiceNow docs content belongs to ServiceNow and is not included here.
+
+---
+
+Built by [Arun Saravanen](https://arunsaravanen.dev). I work at ServiceNow, views my own. This is a personal project built on public docs, not a ServiceNow product, and ServiceNow does not endorse it.
