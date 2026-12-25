@@ -1,0 +1,2167 @@
+{
+ "date": "2026-12-23",
+ "docs": {
+  "australia": "91d41f3df03e1c1883a946f06a1847d1f675eb48",
+  "brazil": "cdde164fcb10e84de911fd1c1d9d598efd6a30f3",
+  "yokohama": "5d4c612c6c83f005873a330ae496146983fa7d17",
+  "zurich": "7e32c7a8875d3ea3751e408e2f36336f1bac741c"
+ },
+ "summary": {
+  "dev": {
+   "Lookup, keywords: right page in top 1": "10/29 (34%)",
+   "Lookup, keywords: right page in top 3": "18/29 (62%)",
+   "Lookup, keywords: right page in top 8": "20/29 (69%)",
+   "Lookup, keywords: answer readable at default length": "19/29 (66%)",
+   "Lookup, full question: right page in top 1": "7/29 (24%)",
+   "Lookup, full question: right page in top 3": "10/29 (34%)",
+   "Lookup, full question: right page in top 8": "10/29 (34%)",
+   "Lookup, full question: answer readable at default length": "9/29 (31%)",
+   "Compare, both releases, keywords: right page in top 1": "4/9 (44%)",
+   "Compare, both releases, keywords: right page in top 3": "4/9 (44%)",
+   "Compare, both releases, keywords: right page in top 8": "4/9 (44%)",
+   "Compare, both releases, keywords: answer readable at default length": "4/9 (44%)",
+   "Compare, both releases, full question: right page in top 1": "1/9 (11%)",
+   "Compare, both releases, full question: right page in top 3": "2/9 (22%)",
+   "Compare, both releases, full question: right page in top 8": "4/9 (44%)",
+   "Compare, both releases, full question: answer readable at default length": "3/9 (33%)",
+   "Release note questions: what_changed shows the change": "1/14 (7%)",
+   "Undocumented changes: what_changed shows the change": "0/9 (0%)",
+   "Traps: search says the match is weak": "0/14 (0%)",
+   "Lookups found: search wrongly says weak": "0/20 (0%)"
+  },
+  "test": {
+   "Lookup, keywords: right page in top 1": "21/43 (49%)",
+   "Lookup, keywords: right page in top 3": "25/43 (58%)",
+   "Lookup, keywords: right page in top 8": "28/43 (65%)",
+   "Lookup, keywords: answer readable at default length": "28/43 (65%)",
+   "Lookup, full question: right page in top 1": "5/43 (12%)",
+   "Lookup, full question: right page in top 3": "11/43 (26%)",
+   "Lookup, full question: right page in top 8": "16/43 (37%)",
+   "Lookup, full question: answer readable at default length": "16/43 (37%)",
+   "Compare, both releases, keywords: right page in top 1": "4/13 (31%)",
+   "Compare, both releases, keywords: right page in top 3": "7/13 (54%)",
+   "Compare, both releases, keywords: right page in top 8": "9/13 (69%)",
+   "Compare, both releases, keywords: answer readable at default length": "9/13 (69%)",
+   "Compare, both releases, full question: right page in top 1": "0/13 (0%)",
+   "Compare, both releases, full question: right page in top 3": "1/13 (8%)",
+   "Compare, both releases, full question: right page in top 8": "1/13 (8%)",
+   "Compare, both releases, full question: answer readable at default length": "1/13 (8%)",
+   "Release note questions: what_changed shows the change": "0/22 (0%)",
+   "Undocumented changes: what_changed shows the change": "0/13 (0%)",
+   "Traps: search says the match is weak": "0/22 (0%)",
+   "Lookups found: search wrongly says weak": "0/28 (0%)"
+  }
+ },
+ "search_ms": {
+  "query": [
+   37.28982799975711,
+   116.30980399968394,
+   148.4260459997131,
+   67.12393499992686,
+   75.96960199998648,
+   46.81031999962215,
+   110.78629300027387,
+   382.46425400029693,
+   162.94594299961318,
+   82.28577699992456,
+   178.41720799970062,
+   331.1231359998601,
+   315.27254900038315,
+   63.79476599977352,
+   304.9145429999953,
+   85.34017100009805,
+   59.241915000256995,
+   197.49935099980576,
+   36.12589400017896,
+   44.123621999915486,
+   57.668831999762915,
+   65.34525699998994,
+   24.277118999634695,
+   53.13511600024867,
+   152.99060000006648,
+   72.87924100000964,
+   67.79328000038731,
+   744.0326060000189,
+   407.82809999973324,
+   804.1912720000255
+  ],
+  "question": [
+   599.9719989999903,
+   4908.610490999763,
+   1372.7969509996,
+   527.0158969997283,
+   5158.733178000148,
+   3182.1840459997475,
+   7412.237390999962,
+   9963.70755299995,
+   1904.8761099998046,
+   716.5857830000277,
+   7146.242566000183,
+   16009.189352999783,
+   16913.529301999915,
+   2284.277308000128,
+   1354.7706800000014,
+   6849.205823000375,
+   201.8309289996978,
+   2608.3758049999233,
+   193.07300900027258,
+   847.1284999995987,
+   1015.2144020003107,
+   353.51883799967254,
+   529.5052609999402,
+   195.87634200024695,
+   1033.5595830001694,
+   912.0849829996587,
+   569.6648269999969,
+   554.4652650000899,
+   3537.5576910000746,
+   13573.16066300018
+  ]
+ },
+ "rows": [
+  {
+   "id": "ai-c02",
+   "kind": "compare",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "what_changed": false
+  },
+  {
+   "id": "ai-c03",
+   "kind": "compare",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "what_changed": false
+  },
+  {
+   "id": "ai-d01",
+   "kind": "changed",
+   "split": "dev",
+   "what_changed": false
+  },
+  {
+   "id": "ai-d02",
+   "kind": "changed",
+   "split": "test",
+   "what_changed": false
+  },
+  {
+   "id": "ai-d03",
+   "kind": "changed",
+   "split": "dev",
+   "what_changed": false
+  },
+  {
+   "id": "ai-d04",
+   "kind": "changed",
+   "split": "dev",
+   "what_changed": false
+  },
+  {
+   "id": "ai-d05",
+   "kind": "changed",
+   "split": "dev",
+   "what_changed": false
+  },
+  {
+   "id": "ai-d06",
+   "kind": "changed",
+   "split": "test",
+   "what_changed": false
+  },
+  {
+   "id": "ai-l01",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   }
+  },
+  {
+   "id": "ai-l02",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "ai-l03",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "ai-l04",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 5,
+    "readable": true
+   }
+  },
+  {
+   "id": "ai-l05",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 2,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   }
+  },
+  {
+   "id": "ai-l06",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "ai-l07",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "ai-l08",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "ai-l09",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   }
+  },
+  {
+   "id": "ai-l10",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 2,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "ai-l11",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "ai-l12",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "ai-t01",
+   "kind": "trap",
+   "split": "test",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "ai-t02",
+   "kind": "trap",
+   "split": "dev",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "ai-t03",
+   "kind": "trap",
+   "split": "dev",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "ai-t04",
+   "kind": "trap",
+   "split": "test",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "ai-t05",
+   "kind": "trap",
+   "split": "test",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "ai-t06",
+   "kind": "trap",
+   "split": "dev",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "crm-c01",
+   "kind": "compare",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "what_changed": false
+  },
+  {
+   "id": "crm-c03",
+   "kind": "compare",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "what_changed": false
+  },
+  {
+   "id": "crm-c04",
+   "kind": "compare",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "what_changed": false
+  },
+  {
+   "id": "crm-d01",
+   "kind": "changed",
+   "split": "dev",
+   "what_changed": false
+  },
+  {
+   "id": "crm-d02",
+   "kind": "changed",
+   "split": "test",
+   "what_changed": false
+  },
+  {
+   "id": "crm-d03",
+   "kind": "changed",
+   "split": "test",
+   "what_changed": false
+  },
+  {
+   "id": "crm-d04",
+   "kind": "changed",
+   "split": "dev",
+   "what_changed": false
+  },
+  {
+   "id": "crm-d05",
+   "kind": "changed",
+   "split": "test",
+   "what_changed": false
+  },
+  {
+   "id": "crm-d06",
+   "kind": "changed",
+   "split": "test",
+   "what_changed": false
+  },
+  {
+   "id": "crm-l01",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "crm-l02",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 2,
+    "readable": true
+   }
+  },
+  {
+   "id": "crm-l03",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 2,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "crm-l04",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "crm-l05",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "crm-l06",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 2,
+    "readable": true
+   }
+  },
+  {
+   "id": "crm-l07",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "crm-l08",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 2,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 3,
+    "readable": true
+   }
+  },
+  {
+   "id": "crm-l09",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   }
+  },
+  {
+   "id": "crm-l10",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "crm-l11",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 3,
+    "readable": true
+   }
+  },
+  {
+   "id": "crm-l12",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "crm-t01",
+   "kind": "trap",
+   "split": "test",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "crm-t02",
+   "kind": "trap",
+   "split": "dev",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "crm-t03",
+   "kind": "trap",
+   "split": "test",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "crm-t04",
+   "kind": "trap",
+   "split": "test",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "crm-t05",
+   "kind": "trap",
+   "split": "test",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "crm-t06",
+   "kind": "trap",
+   "split": "test",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "esm-c01",
+   "kind": "compare",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "what_changed": false
+  },
+  {
+   "id": "esm-c02",
+   "kind": "compare",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "what_changed": false
+  },
+  {
+   "id": "esm-c03",
+   "kind": "compare",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "what_changed": false
+  },
+  {
+   "id": "esm-c05",
+   "kind": "compare",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 7,
+    "readable": true
+   },
+   "what_changed": false
+  },
+  {
+   "id": "esm-c06",
+   "kind": "compare",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "what_changed": false
+  },
+  {
+   "id": "esm-d01",
+   "kind": "changed",
+   "split": "test",
+   "what_changed": false
+  },
+  {
+   "id": "esm-d02",
+   "kind": "changed",
+   "split": "test",
+   "what_changed": false
+  },
+  {
+   "id": "esm-d03",
+   "kind": "changed",
+   "split": "dev",
+   "what_changed": false
+  },
+  {
+   "id": "esm-d04",
+   "kind": "changed",
+   "split": "test",
+   "what_changed": false
+  },
+  {
+   "id": "esm-d05",
+   "kind": "changed",
+   "split": "test",
+   "what_changed": false
+  },
+  {
+   "id": "esm-d06",
+   "kind": "changed",
+   "split": "test",
+   "what_changed": false
+  },
+  {
+   "id": "esm-l01",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 2,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "esm-l02",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 2,
+    "readable": true
+   }
+  },
+  {
+   "id": "esm-l03",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   }
+  },
+  {
+   "id": "esm-l04",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 2,
+    "readable": true
+   }
+  },
+  {
+   "id": "esm-l05",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 5,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "esm-l06",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 2,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "esm-l07",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 5,
+    "readable": true
+   }
+  },
+  {
+   "id": "esm-l08",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "esm-l09",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "esm-l10",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "esm-l11",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "esm-l12",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   }
+  },
+  {
+   "id": "esm-t01",
+   "kind": "trap",
+   "split": "dev",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "esm-t02",
+   "kind": "trap",
+   "split": "dev",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "esm-t03",
+   "kind": "trap",
+   "split": "test",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "esm-t04",
+   "kind": "trap",
+   "split": "test",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "esm-t05",
+   "kind": "trap",
+   "split": "dev",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "esm-t06",
+   "kind": "trap",
+   "split": "dev",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "itsm-c01",
+   "kind": "compare",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 3,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 2,
+    "readable": true
+   },
+   "what_changed": false
+  },
+  {
+   "id": "itsm-c02",
+   "kind": "compare",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "what_changed": false
+  },
+  {
+   "id": "itsm-c03",
+   "kind": "compare",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 6,
+    "readable": true
+   },
+   "what_changed": false
+  },
+  {
+   "id": "itsm-c04",
+   "kind": "compare",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "what_changed": false
+  },
+  {
+   "id": "itsm-d01",
+   "kind": "changed",
+   "split": "dev",
+   "what_changed": false
+  },
+  {
+   "id": "itsm-d02",
+   "kind": "changed",
+   "split": "test",
+   "what_changed": false
+  },
+  {
+   "id": "itsm-d03",
+   "kind": "changed",
+   "split": "test",
+   "what_changed": false
+  },
+  {
+   "id": "itsm-d04",
+   "kind": "changed",
+   "split": "test",
+   "what_changed": false
+  },
+  {
+   "id": "itsm-d05",
+   "kind": "changed",
+   "split": "dev",
+   "what_changed": false
+  },
+  {
+   "id": "itsm-d06",
+   "kind": "changed",
+   "split": "test",
+   "what_changed": false
+  },
+  {
+   "id": "itsm-l01",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "itsm-l02",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   }
+  },
+  {
+   "id": "itsm-l03",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   }
+  },
+  {
+   "id": "itsm-l04",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   }
+  },
+  {
+   "id": "itsm-l05",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "itsm-l06",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 2,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "itsm-l07",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "itsm-l08",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "itsm-l09",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "itsm-l10",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "itsm-l11",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 6,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "itsm-l12",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "itsm-t01",
+   "kind": "trap",
+   "split": "test",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "itsm-t02",
+   "kind": "trap",
+   "split": "test",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "itsm-t03",
+   "kind": "trap",
+   "split": "test",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "itsm-t04",
+   "kind": "trap",
+   "split": "dev",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "itsm-t05",
+   "kind": "trap",
+   "split": "dev",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "itsm-t06",
+   "kind": "trap",
+   "split": "dev",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "ops-c01",
+   "kind": "compare",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 2,
+    "readable": false
+   },
+   "what_changed": false
+  },
+  {
+   "id": "ops-c02",
+   "kind": "compare",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "what_changed": false
+  },
+  {
+   "id": "ops-c03",
+   "kind": "compare",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 4,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "what_changed": false
+  },
+  {
+   "id": "ops-c04",
+   "kind": "compare",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 2,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "what_changed": false
+  },
+  {
+   "id": "ops-d01",
+   "kind": "changed",
+   "split": "dev",
+   "what_changed": false
+  },
+  {
+   "id": "ops-d02",
+   "kind": "changed",
+   "split": "dev",
+   "what_changed": false
+  },
+  {
+   "id": "ops-d03",
+   "kind": "changed",
+   "split": "test",
+   "what_changed": false
+  },
+  {
+   "id": "ops-d04",
+   "kind": "changed",
+   "split": "test",
+   "what_changed": false
+  },
+  {
+   "id": "ops-d05",
+   "kind": "changed",
+   "split": "test",
+   "what_changed": false
+  },
+  {
+   "id": "ops-d06",
+   "kind": "changed",
+   "split": "dev",
+   "what_changed": false
+  },
+  {
+   "id": "ops-l01",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "ops-l02",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "ops-l03",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 6,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 6,
+    "readable": true
+   }
+  },
+  {
+   "id": "ops-l04",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   }
+  },
+  {
+   "id": "ops-l05",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "ops-l06",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "ops-l07",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 2,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 3,
+    "readable": true
+   }
+  },
+  {
+   "id": "ops-l08",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "ops-l09",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 2,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   }
+  },
+  {
+   "id": "ops-l10",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 2,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 4,
+    "readable": true
+   }
+  },
+  {
+   "id": "ops-l11",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 2,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "ops-l12",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 6,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "ops-t01",
+   "kind": "trap",
+   "split": "test",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "ops-t02",
+   "kind": "trap",
+   "split": "test",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "ops-t03",
+   "kind": "trap",
+   "split": "test",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "ops-t04",
+   "kind": "trap",
+   "split": "dev",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "ops-t05",
+   "kind": "trap",
+   "split": "test",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "ops-t06",
+   "kind": "trap",
+   "split": "test",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "plat-c01",
+   "kind": "compare",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 7,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "what_changed": false
+  },
+  {
+   "id": "plat-c02",
+   "kind": "compare",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 3,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "what_changed": false
+  },
+  {
+   "id": "plat-c03",
+   "kind": "compare",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "what_changed": false
+  },
+  {
+   "id": "plat-c04",
+   "kind": "compare",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "what_changed": false
+  },
+  {
+   "id": "plat-d01",
+   "kind": "changed",
+   "split": "test",
+   "what_changed": false
+  },
+  {
+   "id": "plat-d02",
+   "kind": "changed",
+   "split": "test",
+   "what_changed": false
+  },
+  {
+   "id": "plat-d03",
+   "kind": "changed",
+   "split": "dev",
+   "what_changed": true
+  },
+  {
+   "id": "plat-d04",
+   "kind": "changed",
+   "split": "dev",
+   "what_changed": false
+  },
+  {
+   "id": "plat-d05",
+   "kind": "changed",
+   "split": "test",
+   "what_changed": false
+  },
+  {
+   "id": "plat-d06",
+   "kind": "changed",
+   "split": "test",
+   "what_changed": false
+  },
+  {
+   "id": "plat-l01",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 6,
+    "readable": true
+   }
+  },
+  {
+   "id": "plat-l02",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 2,
+    "readable": true
+   }
+  },
+  {
+   "id": "plat-l03",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "plat-l04",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 5,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 2,
+    "readable": false
+   }
+  },
+  {
+   "id": "plat-l05",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "plat-l06",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "plat-l07",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "plat-l08",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "plat-l09",
+   "kind": "lookup",
+   "split": "dev",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "plat-l10",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   },
+   "question": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   }
+  },
+  {
+   "id": "plat-l11",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 1,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "plat-l12",
+   "kind": "lookup",
+   "split": "test",
+   "query": {
+    "weak": false,
+    "rank": 2,
+    "readable": true
+   },
+   "question": {
+    "weak": false,
+    "rank": 0,
+    "readable": false
+   }
+  },
+  {
+   "id": "plat-t01",
+   "kind": "trap",
+   "split": "test",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "plat-t02",
+   "kind": "trap",
+   "split": "dev",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "plat-t03",
+   "kind": "trap",
+   "split": "dev",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "plat-t04",
+   "kind": "trap",
+   "split": "test",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "plat-t05",
+   "kind": "trap",
+   "split": "test",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  },
+  {
+   "id": "plat-t06",
+   "kind": "trap",
+   "split": "test",
+   "query": {
+    "weak": false
+   },
+   "question": {
+    "weak": false
+   }
+  }
+ ]
+}

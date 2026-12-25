@@ -12,6 +12,7 @@ from sn_docs_mcp.index import (
     IndexBuilding,
     IndexManager,
     build_index,
+    query_terms,
 )
 from sn_docs_mcp.products import load_products, path_globs
 
@@ -42,10 +43,46 @@ def test_build_and_search_ranks_title_first(ready, wsd_globs):
     assert MOBILE not in [h.path for h in hits[:1]]
 
 
-def test_or_fallback_when_and_finds_nothing(ready):
+def test_a_word_the_docs_lack_does_not_empty_the_results(ready):
     hits, _ = ready.search("brazil", "reservations zzzunknownword")
     assert hits
     assert {h.path for h in hits} >= {RESERVE, OVERVIEW}
+
+
+def test_question_words_and_release_names_are_dropped():
+    families = frozenset({"brazil", "zurich"})
+    assert query_terms("How do I reserve a desk in Brazil?", families) == ["reserve", "desk"]
+    assert query_terms("the desk, the Desk", families) == ["desk"]
+    assert query_terms("what is this", families) == ["what", "is", "this"]  # nothing else to go on
+
+
+@pytest.mark.parametrize("name", ["change management", "release management", "now assist", "use case"])
+def test_product_words_are_searched(name):
+    assert query_terms(name) == name.split()
+
+
+def test_weak_match_names_the_missing_words(ready):
+    _, note = ready.search("brazil", "reservation zzzunknownword")
+    assert note.startswith("Weak match: no result has all of your words. Not in any of them: zzzunknownword.")
+    _, note = ready.search("brazil", "reservation spaces")
+    assert note == ""
+
+
+def test_long_questions_get_no_weak_match_note(ready):
+    _, note = ready.search("brazil", "reservation one2 two2 three2 four2 five2 six2 seven2 eight2")
+    assert note == ""
+
+
+def test_topics_with_all_the_words_rank_first(ready):
+    hits, _ = ready.search("brazil", "colleague behalf reserve")
+    assert hits[0].path == RESERVE
+
+
+def test_combined_release_notes_stay_out_of_search(ready):
+    hits, _ = ready.search("brazil", "legal delta")
+    assert not [h for h in hits if h.path.startswith("markdown/delta-")]
+    hits, _ = ready.search("brazil", "legal delta", globs=["markdown/delta-zurich-brazil*"])
+    assert hits
 
 
 def test_topic_type_filter(ready):
@@ -56,9 +93,9 @@ def test_topic_type_filter(ready):
 
 
 def test_globs_filter_excludes_other_products(ready, wsd_globs):
-    hits, _ = ready.search("brazil", "changes", globs=wsd_globs)
+    hits, _ = ready.search("brazil", "broken", globs=wsd_globs)
     assert hits == []
-    unfiltered, _ = ready.search("brazil", "changes")
+    unfiltered, _ = ready.search("brazil", "broken")
     assert unfiltered
     hits, _ = ready.search("brazil", "workplace", globs=wsd_globs)
     assert hits

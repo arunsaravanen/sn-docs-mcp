@@ -102,7 +102,7 @@ def test_get_topic_title_once(server, cfg, docs_upstream):
 
 def test_get_topic_cut(server):
     out = call(server, "get_topic", path="markdown/employee-service-management/workplace-reservation-management/reserve-workplace-items.md", max_chars=50)
-    assert out.endswith("[cut at 50 characters; ask with a larger max_chars for more]")
+    assert out.endswith("[cut at 50 characters; ask with a query or a larger max_chars for more]")
 
 
 def test_get_topic_bad_path(server):
@@ -132,6 +132,26 @@ def test_what_changed_unknown_family(server):
 def test_what_changed_query_no_match(server):
     out = call(server, "what_changed", product="wsd", from_family="zurich", to_family="brazil", query="zzzz")
     assert out == "No delta entries matched the query for wsd from zurich to brazil."
+
+
+def test_what_changed_compares_pages_when_release_notes_are_silent(server):
+    out = call(
+        server, "what_changed", product="Workplace Reservation Management",
+        from_family="zurich", to_family="brazil", query="reserve colleague",
+    )
+    assert "(0 pages)" in out.splitlines()[0]
+    assert "# Docs pages compared, zurich against brazil (not release notes)" in out
+    assert "brazil only: Reserve items for a colleague using On behalf of in the form." in out
+
+
+def test_what_changed_needs_two_families(server):
+    out = call(server, "what_changed", product="wsd", from_family="brazil", to_family="brazil")
+    assert out == "Give two different release families to compare."
+
+
+def test_what_changed_says_when_no_page_matches(server):
+    out = call(server, "what_changed", product="WSD", from_family="zurich", to_family="brazil", query="updated")
+    assert "Workplace delta" in out and "No compared page matches the query." in out
 
 
 def test_what_changed_total_is_capped(server, monkeypatch):
@@ -221,6 +241,7 @@ def test_no_em_dash_in_repo():
     bad = []
     files = [p for p in (ROOT / "src").rglob("*") if p.is_file() and "__pycache__" not in p.parts]
     files += [p for p in (ROOT / "tests").rglob("*") if p.is_file() and "__pycache__" not in p.parts]
+    files += [p for p in (ROOT / "bench").rglob("*") if p.is_file() and "__pycache__" not in p.parts]
     files += [ROOT / n for n in ("README.md", "BUILD.md", "pyproject.toml") if (ROOT / n).exists()]
     for p in files:
         try:

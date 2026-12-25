@@ -12,10 +12,14 @@ Ask Claude something like "Can a WSD user reserve a desk on behalf of someone el
 |---|---|
 | `list_families` | Release families in your clone, with index status |
 | `list_products` | Product keys from your products.tsv, if set |
-| `search_docs` | Ranked topics for a query, filtered by family and product, each with a snippet and link |
-| `get_topic` | The text of one topic, with its link |
-| `what_changed` | Release note and delta entries for a product between two families, optionally filtered by a query |
+| `search_docs` | Ranked topics for a query, filtered by family and product, each with a snippet and link, and a warning when the match is weak |
+| `get_topic` | The text of one topic, with its link. If the topic is too long to show whole, a query returns the parts that match |
+| `what_changed` | Release note entries for a product between two families. Add a query to also see docs pages whose text differs, which catches changes the release notes leave out |
 | `search_notes` | Matches from your own notes folder, labelled as your notes |
+
+## How accurate is it?
+
+A model limited to 4 tool calls per question got 94 of 100 held-back questions right (run 2026-12-23). That includes all 22 trap questions, where the right answer is "not in the docs". See [bench/RESULTS.md](bench/RESULTS.md) for the method, the failures and how to run it yourself.
 
 ## Install
 

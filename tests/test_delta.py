@@ -135,3 +135,36 @@ def test_name_filter_without_products(docs_repo):
 
 def test_no_matching_page_returns_empty(docs_repo):
     assert what_changed(docs_repo, {}, "nomatch", "zurich", "brazil") == []
+
+
+def test_a_cell_with_several_notes_gives_one_line_each(docs_upstream, docs_repo):
+    body = """## New features
+
+<table><thead><tr><th>Release</th><th>Release notes</th></tr></thead><tbody><tr><td>
+
+Brazil
+
+</td><td>
+
+-   **Desk maps**
+
+Pick a desk on a map.
+
+-   **Badge printing**
+
+Print badges at the kiosk.
+
+</td></tr></tbody></table>
+"""
+    write(docs_upstream, DELTA_REC, topic("Recurring delta", "x", "brazil", "reference", body))
+    git(docs_upstream, "add", "-A")
+    git(docs_upstream, "commit", "-q", "-m", "bullets")
+    git(docs_repo, "fetch", "-q", "origin")
+    pages = what_changed(docs_repo, {}, "Recurring Reservations", "zurich", "brazil", query="badge")
+    assert pages[0].text.split("\n")[-1] == "Brazil | **Badge printing** Print badges at the kiosk."
+    assert "Desk maps" not in pages[0].text
+
+
+def test_a_near_miss_lists_the_closest_names(docs_repo):
+    with pytest.raises(DeltaError, match="Closest names: legalservicedelivery"):
+        what_changed(docs_repo, {}, "Legal Matter Intake", "zurich", "brazil")

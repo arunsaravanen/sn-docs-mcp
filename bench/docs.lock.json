@@ -1,0 +1,9 @@
+{
+  "repo": "https://github.com/ServiceNow/ServiceNowDocs",
+  "families": {
+    "australia": "91d41f3df03e1c1883a946f06a1847d1f675eb48",
+    "brazil": "cdde164fcb10e84de911fd1c1d9d598efd6a30f3",
+    "yokohama": "5d4c612c6c83f005873a330ae496146983fa7d17",
+    "zurich": "7e32c7a8875d3ea3751e408e2f36336f1bac741c"
+  }
+}

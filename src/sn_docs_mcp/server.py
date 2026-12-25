@@ -14,10 +14,11 @@ except ImportError:  # mcp 2.x renamed FastMCP to MCPServer
 from .config import Config, load_config
 from .delta import DeltaError, what_changed as delta_what_changed
 from .gitdocs import DocsError, read_file, release_families, resolve_ref
-from .index import IndexBuilding, IndexManager, _short_reason, build_index, db_path
+from .index import IndexBuilding, IndexManager, _short_reason, build_index, db_path, query_terms
 from .notes import NotesError, search_notes as notes_search
+from .pagediff import Comparison, compare_pages
 from .products import load_products, resolve_product
-from .topic import parse_topic, strip_html
+from .topic import parse_topic, passages, strip_html
 
 INSTRUCTIONS = (
     "Answer ServiceNow product questions from these tools only. Lead with a short answer. "
@@ -52,6 +53,30 @@ def _safe(fn: Callable[..., str]) -> Callable[..., str]:
             return f"Something went wrong: {type(e).__name__}. Check the server log."
 
     return wrapper
+
+
+def _comparison_text(c: Comparison, from_family: str, to_family: str, query: str | None) -> str:
+    lines = [
+        "", "",
+        f"# Docs pages compared, {from_family} against {to_family} (not release notes)",
+        f"folders: {', '.join(c.folders)}"
+        + (f" ({c.more_folders} more fit the name; give a folder path to pick one)" if c.more_folders else ""),
+        f"{c.changed} pages edited, {c.added} only in {to_family}, {c.removed} only in {from_family}. "
+        "A docs edit is not always a product change.",
+    ]
+    for p in c.pages:
+        lines += ["", f"## {p.title}  [{p.status}]"]
+        if p.old_link:
+            lines.append(f"{from_family} link: {p.old_link}")
+        if p.new_link:
+            lines.append(f"{to_family} link: {p.new_link}")
+        lines += [f"{from_family} only: {ln}" for ln in p.was]
+        lines += [f"{to_family} only: {ln}" for ln in p.now]
+    if not c.pages:
+        lines.append(
+            "No compared page matches the query." if query else "Add a query to see the lines that differ."
+        )
+    return "\n".join(lines)
 
 
 def _clamp(value: int, low: int, high: int) -> int:
@@ -107,8 +132,11 @@ def build_server(cfg: Config) -> FastMCP:
         return "\n".join(lines).rstrip()
 
     @_safe
-    def get_topic(path: str, family: str = "brazil", max_chars: int = 12000) -> str:
-        """Read one docs topic by its path (from search_docs) for a release family."""
+    def get_topic(
+        path: str, family: str = "brazil", max_chars: int = 12000, query: str | None = None
+    ) -> str:
+        """Read one docs topic by its path (from search_docs) for a release family. Some topics are
+        very long: pass a query to get the parts that match it when the topic does not fit."""
         if not path.startswith("markdown/") or not path.endswith(".md") or ".." in path.split("/"):
             raise ValueError("The path must start with markdown/ and end with .md, as search_docs shows it.")
         max_chars = max(1, int(max_chars))
@@ -125,26 +153,54 @@ def build_server(cfg: Config) -> FastMCP:
         if first.strip() == f"# {t.title}":
             body = rest.lstrip("\n")
         cut = len(body) > max_chars
+        found = passages(body, query_terms(query), max_chars) if cut and query else ""
+        if found:
+            return (
+                f"# {t.title}\nlink: {t.link}\n\n{found}\n\n"
+                f"[only the parts that match, from {len(body)} characters]"
+            )
         out = f"# {t.title}\nlink: {t.link}\n\n{body[:max_chars].rstrip()}"
-        if cut:
-            out += f"\n\n[cut at {max_chars} characters; ask with a larger max_chars for more]"
+        if cut and query:
+            out += f"\n\n[no part matches the query; cut at {max_chars} characters]"
+        elif cut:
+            out += f"\n\n[cut at {max_chars} characters; ask with a query or a larger max_chars for more]"
         return out
 
     @_safe
     def what_changed(product: str, from_family: str, to_family: str, query: str | None = None) -> str:
-        """Summarize the docs release notes between two families for a product."""
-        key = product.lower()
-        pages = delta_what_changed(cfg.docs_dir, _products(), key, from_family, to_family, query)
-        if not pages:
+        """What changed for a product between two release families. product is a name as the docs
+        write it, a key from list_products or a docs folder. Give a query to narrow it: you then get
+        the matching release notes plus the docs pages whose text differs between the releases."""
+        key = product.lower().strip()
+        query = (query or "").strip() or None
+        if from_family == to_family:
+            raise ValueError("Give two different release families to compare.")
+        products = _products()
+        problem = None
+        try:
+            pages = delta_what_changed(cfg.docs_dir, products, key, from_family, to_family, query)
+        except DeltaError as e:
+            pages, problem = [], e
+        known = {f.name for f in release_families(cfg.docs_dir)}
+        compared = None
+        if (query or not pages) and {from_family, to_family} <= known:
+            compared = compare_pages(cfg.docs_dir, products, key, from_family, to_family, query)
+        if not pages and (compared is None or (query and not compared.pages)):
+            if problem is not None:
+                raise problem
             return f'No {from_family} to {to_family} release notes match product "{product}".'
         out = f"what_changed  product={key}  {from_family} to {to_family}  ({len(pages)} pages)"
+        if not pages:
+            out += "\n\n" + (str(problem) if problem else "No release notes match this product.")
+        # Compared pages are few and capped, so the release notes give way to them.
+        tail = _comparison_text(compared, from_family, to_family, query) if compared else ""
         for shown, p in enumerate(pages):
             block = "\n".join(["", f"## {p.title}", f"link: {p.link}", "", p.text])
-            if shown and len(out) + len(block) > MAX_TOTAL_CHARS:
+            if shown and len(out) + len(block) + len(tail) > MAX_TOTAL_CHARS:
                 out += f"\n\n[{len(pages) - shown} more pages; narrow the product or add a query]"
                 break
             out += "\n" + block
-        return out
+        return out + tail
 
     @_safe
     def search_notes(
